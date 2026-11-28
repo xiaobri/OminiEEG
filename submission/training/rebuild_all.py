@@ -27,7 +27,10 @@ def main():
     parser.add_argument('--work-dir',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--gpus',help='Comma-separated physical GPU IDs or device UUIDs. Defaults to the devices visible to PyTorch.')
+    parser.add_argument('--platform-job-id',help='Job ID reported by the official compute platform')
     args=parser.parse_args()
+    if args.platform_job_id is not None and not args.platform_job_id.strip():
+        parser.error('--platform-job-id requires the nonempty job ID from the platform')
     root=args.work_dir.resolve();output=args.output.resolve();downstream=args.downstream_dir.resolve()
     if PACKAGE in (root,*root.parents) or PACKAGE in (output,*output.parents) or output.exists():
         parser.error('Use an external work directory and a new output ZIP path.')
@@ -48,6 +51,7 @@ def main():
     if not devices or any(not s.strip() for s in devices) or len(set(devices))!=len(devices):
         parser.error('Choose one or more distinct CUDA devices.')
     session=root/sha(PACKAGE/'manifest.json')
+    if args.platform_job_id:session=session/hashlib.sha256(args.platform_job_id.encode()).hexdigest()
     session.mkdir(parents=True,exist_ok=True)
     with (session/'rebuild.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -66,7 +70,7 @@ def main():
                 with tempfile.TemporaryDirectory(dir=folder) as pending:
                     temp=Path(pending)/'model.pt'
                     command=[sys.executable,str(PACKAGE/'training/train.py'),'--task',task,'--downstream-dir',str(downstream),
-                             '--work-dir',str(folder/'work'),'--output',str(temp)]
+                             '--work-dir',str(Path(pending)/'work'),'--output',str(temp)]
                     env={**os.environ,'CUDA_VISIBLE_DEVICES':gpu,'PYTHONDONTWRITEBYTECODE':'1'}
                     with (folder/'train.log').open('a') as log:
                         subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
@@ -85,15 +89,20 @@ def main():
         output.parent.mkdir(exist_ok=True,parents=True)
         with tempfile.TemporaryDirectory(dir=output.parent) as temp:
             archive=Path(temp)/'new.zip'
-            with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-                for name,path in sorted(files.items()):z.write(path,'submission/'+name)
-                z.writestr('submission/manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+            with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=4) as z:
+                for name in sorted((*files,'manifest.json')):
+                    item=zipfile.ZipInfo('submission/'+name,date_time=(2026,11,28,0,0,0))
+                    data=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode() if name=='manifest.json' else files[name].read_bytes()
+                    z.writestr(item,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=4)
             with zipfile.ZipFile(archive) as z:
                 if z.testzip() is not None:raise ValueError('ZIP integrity failure')
                 for name,digest in manifest['file_hashes'].items():
                     if hashlib.sha256(z.read('submission/'+name)).hexdigest()!=digest:raise ValueError(f'ZIP hash mismatch for {name}')
             # Atomic publish without replacing a previous output, including a concurrent run.
             os.link(archive,output)
+        if args.platform_job_id:
+            from official_receipt import write_receipt
+            write_receipt(output,args.platform_job_id,output.with_suffix('.receipt.json'))
         print(output,sha(output),flush=True)
 
 if __name__=='__main__':main()

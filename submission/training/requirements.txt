@@ -1,0 +1,7 @@
+# Public-data rebuild on Python 3.10 with the platform CUDA-enabled PyTorch already installed.
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+pylance==14.0.3
+pyarrow==25.0.1
+lightgbm==4.6.0

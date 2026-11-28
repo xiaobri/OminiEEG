@@ -1,28 +1,17 @@
 # OmniEEG Challenge 2026 复赛
 
-[下载 v5.1 完整模型包（104,189,930 字节）](https://github.com/xiaobri/OminiEEG/releases/download/v5.1/OmniEEG-semi-14.zip)
+[下载 v6 本地研发包](https://github.com/xiaobri/OminiEEG/releases/download/v6/OmniEEG-semi-14.zip) · [保留的 v5.1 版本](https://github.com/xiaobri/OminiEEG/releases/tag/v5.1)
 
-v5.1 是本地验证候选版本。它为七个分赛道的 14 个任务各提供一个模型。每个模型使用公开 CBraMod 权重，对每个 EEG 窗口独立计算一组类别分数。Release 附件包含训练和推理代码、14 个任务 checkpoint、公共权重及完整性清单。
+七个分赛道共 14 项任务使用相同的公开 CBraMod 初始权重。每项任务使用一个 checkpoint，对每个 EEG 窗口独立预测。固定留出被试上，14 项平均平衡准确率从 62.97% 提高至 **63.90%**，增加 0.93 个百分点。赛事排名由组委会按分赛道名次计算。[各任务与分赛道实测结果](validation-v6.md)
 
-模型包的 SHA-256 为 `49a889fbc1cc5d5c21823963053a8302f25eb138dcd6c38c5a688504edfaac0f`。
+开发包 SHA-256 为 `fae53f0debcc73fe9ee5b38bf45382e5224c8657e72cd74b54c8b3996984f816`。正式提交使用主办方共享资源池产出的 ZIP 和该平台的真实作业 ID。[官方参赛手册](https://challenge.omni-intel.cn/handbook.html)
 
-## 本地验证
+## 在主办方资源池重建
 
-在相同留出被试上，14 项平均平衡准确率由单模型基线的 **62.42%** 提高到 **62.97%**。SSVEP 的短窗任务从 **35.99%** 提高到 **38.83%**，长窗任务从 **89.17%** 提高到 **93.93%**。每项报告三个训练种子的平均成绩。历史留出成绩参与过版本选择。官方按七个分赛道的名次累计积分。[逐任务成绩与复训结果](validation-v5.1.md)
-
-## 在比赛环境重建权重
-
-赛事手册要求复赛使用主办方共享 GPU 池。此附件的开发设备为 RTX A6000，其官方资源池归属尚待确认。在官方实例解压附件，进入 `submission/` 目录执行以下命令，将路径替换为该实例上的公开下游数据目录、工作目录和新 ZIP 的位置。[官方参赛手册](https://challenge.omni-intel.cn/handbook.html)
+在平台作业中将 `PLATFORM_JOB_ID` 设置为该次真实作业 ID，在解压后的 `submission` 目录执行以下命令。
 
 ```bash
-python training/rebuild_all.py \
-  --downstream-dir /path/to/downstream \
-  --work-dir /path/to/work \
-  --output /path/to/OmniEEG-official.zip
+python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID"
 ```
 
-脚本按任务配置重训全部权重，更新 manifest 的 SHA-256，并在工作目录记录训练日志和权重哈希。正式提交时使用对应共享算力作业生成的包和平台任务 ID。
-
-- [模型接口、环境及外部权重来源](submission/README.md)
-- [任务 ID、checkpoint 与哈希清单](submission/manifest.json)
-- [训练配置](submission/training/train_config.yaml)
+输出 ZIP 旁的收据记录作业 ID、代码配置、14 份 checkpoint 与最终 ZIP 的 SHA-256。[归档推理与数据说明](submission/README.md) · [任务与权重清单](submission/manifest.json) · [训练配置](submission/training/train_config.yaml)

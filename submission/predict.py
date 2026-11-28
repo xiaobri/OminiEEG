@@ -48,6 +48,10 @@ class Predictor:
         ck = torch.load(checkpoint, map_location="cpu", weights_only=True)
         weights = root / "assets" / "cbramod-pretrained.pth"
 
+        if kind.startswith('research/'):
+            from adapter import ResearchAdapter
+            self.head = ResearchAdapter(info,weights.parent,ck,kind.split('/',1)[1]).to(self.device).eval()
+            return
         if kind in FINE_TUNED:
             self.head = FINE_TUNED[kind](info, weights)
             params = dict(self.head.named_parameters())
@@ -107,6 +111,8 @@ class Predictor:
 
     @torch.inference_mode()
     def run(self, x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        if self.kind.startswith('research/'):
+            return self.head(x,mask).float()
         if self.kind in ("full", "montage", "motor_aligned"):
             with torch.autocast(self.device.type, enabled=False):
                 return self.head(x.float(), mask).float()
@@ -194,7 +200,7 @@ def predict(model: Predictor, batch: Any) -> torch.Tensor:
 
     x = torch.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
     results = []
-    fixed_shape = model.kind in ("full", "montage", "motor_aligned")
+    fixed_shape = model.kind.startswith("research/") or model.kind in ("full", "montage", "motor_aligned")
     size = 8 if fixed_shape else 24
     for start in range(0, len(x), size):
         signals, masks = x[start:start+size], valid[start:start+size]

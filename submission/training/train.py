@@ -45,7 +45,12 @@ def main():
     from finalize_models import refit
     from train_foundation import encoded
 
+    stable = args.task in ['ssvep_01', 'ssvep_02', 'reliability_02']
+    if stable:os.environ['CUBLAS_WORKSPACE_CONFIG']=':4096:8'
     torch.set_num_threads(2)
+    if os.environ.get('OMNIEEG_GPU_MEMORY_MIB'):
+        cap=int(os.environ['OMNIEEG_GPU_MEMORY_MIB'])*1024**2/torch.cuda.get_device_properties(0).total_memory
+        torch.cuda.set_per_process_memory_fraction(min(1.,cap))
     torch.backends.mha.set_fastpath_enabled(False)
     torch.backends.cudnn.benchmark = False
     if not torch.cuda.is_available():
@@ -77,6 +82,9 @@ def main():
     else:
         rows = np.arange(len(groups))
     dest = workspace/'reproduction'/args.task/args.partition/str(seed)
+    if stable:
+        from stable_training import enable
+        enable(args.task)
     refit(args.task,record,rows,dest,seed,'cuda')
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('xb') as dst, (dest/'model.pt').open('rb') as src:

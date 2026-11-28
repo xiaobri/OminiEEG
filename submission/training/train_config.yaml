@@ -9,28 +9,36 @@
   "backbone_sha256": "0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178",
   "tasks": {
     "disease_01": {
-      "architecture": "geometry",
-      "epochs": 1
+      "architecture": "research/corr_sw__lr75_ep100",
+      "recipe": "corr_sw__lr75_ep100",
+      "reference_architecture": "geometry",
+      "reference_epochs": 1
     },
     "disease_02": {
       "architecture": "neural",
       "epochs": 6
     },
     "emotion_01": {
-      "architecture": "montage",
-      "epochs": 22
+      "architecture": "research/domain_rdrop__lr156_ep113",
+      "recipe": "domain_rdrop__lr156_ep113",
+      "reference_architecture": "montage",
+      "reference_epochs": 22
     },
     "emotion_02": {
       "architecture": "neural",
-      "epochs": 11
+      "epochs": 9
     },
     "motor_01": {
-      "architecture": "montage",
-      "epochs": 16
+      "architecture": "research/domain_spatialinit_mi_mirror_gradual_rdrop",
+      "recipe": "domain_spatialinit_mi_mirror_gradual_rdrop",
+      "reference_architecture": "montage",
+      "reference_epochs": 16
     },
     "motor_02": {
-      "architecture": "motor_aligned",
-      "epochs": 16
+      "architecture": "research/domain_mi_white_strong",
+      "recipe": "domain_mi_white_strong",
+      "reference_architecture": "motor_aligned",
+      "reference_epochs": 16
     },
     "reliability_01": {
       "architecture": "montage",
@@ -38,23 +46,29 @@
     },
     "reliability_02": {
       "architecture": "spectrum",
-      "epochs": 6
+      "epochs": 11
     },
     "sleep_01": {
-      "architecture": "spectrum",
-      "epochs": 22
+      "architecture": "research/event_coupling_mix_long",
+      "recipe": "event_coupling_mix_long",
+      "reference_architecture": "spectrum",
+      "reference_epochs": 22
     },
     "sleep_02": {
       "architecture": "spectrum",
       "epochs": 25
     },
     "ssvep_01": {
-      "architecture": "public_latency",
-      "epochs": 3
+      "architecture": "research/harm_tdca_shiftbank_context",
+      "recipe": "harm_tdca_shiftbank_context",
+      "reference_architecture": "public_latency",
+      "reference_epochs": 3
     },
     "ssvep_02": {
-      "architecture": "public_target",
-      "epochs": 11
+      "architecture": "research/harm_tdca_context",
+      "recipe": "harm_tdca_context",
+      "reference_architecture": "public_target",
+      "reference_epochs": 11
     },
     "stimulus_01": {
       "architecture": "spectrum",
@@ -64,5 +78,6 @@
       "architecture": "montage",
       "epochs": 13
     }
-  }
+  },
+  "additional_assets": {}
 }

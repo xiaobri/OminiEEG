@@ -12,6 +12,8 @@
 
 运行环境为 Linux、Python 3.10、PyTorch 2.4.0+cu121、NumPy 2.2.6，训练另用 SciPy 1.15.3、scikit-learn 1.7.2、pylance 14.0.3、pyarrow 25.0.1，树模型适配用 LightGBM 4.6.0。端到端适配器在支持 BF16 的 CUDA 设备上训练。本地开发设备为 RTX A6000。官方评测材料标注公开评测包 1.0.0-rc8。评测镜像的 tag 或 digest 尚待以主办方分发文件核对。
 
+训练依赖的实测版本见 `training/requirements.txt`。如训练环境缺少这些包，可用 `python -m pip install -r training/requirements.txt` 安装。
+
 在包含复赛下游数据的环境中，从解压后的提交包目录执行以下命令。将示例路径换为自己的发布目录和可写本地目录。可用不同 GPU 并行运行不同任务。
 
 ```bash
@@ -24,7 +26,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 
 `downstream` 下应有 `public-release/public_alias_20261118_001` 以及 `public_release_metadata/public_alias_20261118_001/public_train_window_metadata`。读取程序按 Lance 行顺序解码信号，逐条与官方窗口元数据核对标签、样本 ID、被试 ID。重跑同一任务使用相同数据版本、环境与空的输出文件路径。首次运行会缓存数组和确定性特征。运行十四个任务时依次将 `--task` 和输出文件名替换成 `model_config.json` 的十四个任务名。种子和每个任务锁定的算法、训练轮数列在 `training/train_config.yaml`。不同设备或软件版本可能造成浮点舍入差异。
 
-各任务在按被试隔离的开发折上确定训练轮数。在原留出被试上分别用三个种子评估，并用另外三次开发被试划分复核候选。历史留出成绩参与了最终取舍。交付权重使用种子 431 在各任务的全部公开训练窗口上拟合。用 `--partition development --seed 431` 可单独复训开发集模型，训练范围记录于对应的 splits.json。
+候选按公开开发被试分折选型，再换被试划分和训练种子复核。`stimulus_02` 的原开发池有两名被试，分别以一人训练、另一人验证。v5.1 的历史取舍使用过该留出集。本次实验先冻结选型，再对原留出被试统一复测。交付权重使用种子 431 在各任务的全部公开训练窗口上拟合。用 `--partition development --seed 431` 可单独复训开发集模型，训练范围记录于对应的 splits.json。
 
 ## 数据与外部权重
 
@@ -36,37 +38,59 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 
 在组委会指定的训练或复现环境中，可按上述命令将各任务输出写到独立目录，并按相应任务名称放入 `checkpoints`。替换任何文件后，按当次官方评测包的示例核对 manifest 字段，在该包目录执行 `refresh_submission_hashes.py` 和 `validate_submission.py`，最终 ZIP 解压后须再次运行预检。系统镜像、队伍资格与实际上传状态以赛事平台为准。
 
-## 各任务提交配置
+## 本版本任务配置
 
-| 任务 ID | 单模型架构 | 训练轮数 |
-|---|---|---:|
-| disease_01 | geometry | 1 |
-| disease_02 | neural | 6 |
-| emotion_01 | montage | 22 |
-| emotion_02 | neural | 11 |
-| motor_01 | montage | 16 |
-| motor_02 | motor_aligned | 16 |
-| reliability_01 | montage | 24 |
-| reliability_02 | spectrum | 6 |
-| sleep_01 | spectrum | 22 |
-| sleep_02 | spectrum | 25 |
-| ssvep_01 | public_latency | 3 |
-| ssvep_02 | public_target | 11 |
-| stimulus_01 | spectrum | 7 |
-| stimulus_02 | montage | 13 |
-
-SSVEP 任务从源被试拟合响应模板、空间投影及谐波参照。训练分类器时按被试交叉拟合这些特征，结合冻结的公开 CBraMod 编码后，用一个联合训练的分类头对各刺激类别评分。每个测试窗口独立推理。
-public_target 在源被试间按刺激类别估计空间投影，并把投影后的波形相关性作为同一个分类头的输入特征。
-延迟校正使用训练被试估计相对响应延迟，部署时每个类别的模板固定。
-
-对原始波形做端到端微调的模型采用 float32 和固定大小的内部批次。末批补齐后只返回真实输入行的输出。
+| 任务 ID | 单模型训练配置 |
+|---|---|
+| disease_01 | research/corr_sw__lr75_ep100 |
+| disease_02 | neural（6 轮） |
+| emotion_01 | research/domain_rdrop__lr156_ep113 |
+| emotion_02 | neural（9 轮） |
+| motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |
+| motor_02 | research/domain_mi_white_strong |
+| reliability_01 | montage（24 轮） |
+| reliability_02 | spectrum（11 轮） |
+| sleep_01 | research/event_coupling_mix_long |
+| sleep_02 | spectrum（25 轮） |
+| ssvep_01 | research/harm_tdca_shiftbank_context |
+| ssvep_02 | research/harm_tdca_context |
+| stimulus_01 | spectrum（7 轮） |
+| stimulus_02 | montage（13 轮） |
 
 ## 在主办方共享 GPU 池重建整包
 
 解压完整附件后，在 submission 目录执行以下命令。程序使用配置中固定的种子和训练轮数重新训练 14 项任务，将新权重和重新计算的 manifest 写入一个新 ZIP。工作目录保留每项任务的训练日志和权重哈希，重试时可以续用此前完成的任务。正式提交的算力任务 ID 以共享平台作业记录为准。
 
 ```bash
-python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip
+python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID"
 ```
 
 拿到官方评测包后，请按其说明对新 ZIP 解压出的 submission 运行 validate_submission.py。
+
+在赛事共享资源池运行整包重建时，将 `PLATFORM_JOB_ID` 设为本次平台控制台显示的真实作业 ID。脚本将该 ID、代码和配置的 SHA-256、14 份 checkpoint 的 SHA-256 和最终 ZIP 的 SHA-256 写入同目录的 `.receipt.json`。每项完成后释放中间信号与特征缓存，保留经核验的权重和收据，以便在两张卡上续跑。
+
+## 研究与开发来源
+
+候选仅使用本届发布的公开下游训练数据。模型选型使用按被试隔离的开发划分。每个任务的每个窗口只由一个固定 checkpoint 出分。正式版本须在主办方共享算力重训并保存作业记录。
+
+SSVEP 的 tdca 配置从训练被试学习含时延和谐波投影的判别子空间。用于训练分类头的模板按被试交叉拟合。预测新窗口时使用固定模板和公共骨干。[任务判别成分分析原文](https://doi.org/10.1109/TNSRE.2021.3114340)
+
+相关矩阵配置使用单窗滤波器组和切空间描述，并将公共骨干表示输入同一个分类头。带 sw 的配置在训练期间用切片 Wasserstein 距离约束源域嵌入。[CorSW 论文](https://doi.org/10.1145/3770855.3818864)
+
+带 mi_mirror 的运动想象配置从训练被试估计左右电极镜像对应的类别排列，并以逐一剔除训练被试检查映射稳定性。镜像增强仅用于训练。
+
+R-Drop 在训练时对同一批窗口做两次随机前向传播，以双向 KL 散度约束两次类别分布。评测时关闭 dropout，仅执行一次前向传播。[R-Drop 原文（NeurIPS 2021）](https://proceedings.neurips.cc/paper_files/paper/2021/hash/5a66b9200f29ac3fa0ae244cc2a51b39-Abstract.html)
+
+空间滤波初始化从按训练被试、类别等权的多频段协方差中求判别方向，并用这些方向初始化同一套可训练导联投影。
+
+带 mi_white 的配置从当前运动想象窗口的背景频段估计正则化空间变换，同时保留用于解码的运动节律。每个窗口独立处理。
+
+睡眠耦合配置在单个 30 秒窗口内计算慢波相位、快慢纺锤波包络、频带能量比和同窗电极间的能量差。分类头结合这些特征和公共骨干表示给出一次睡眠分期预测。
+
+为使同型 GPU 上的独立训练可复现，ssvep_02、reliability_02 使用确定性的 CUDA 运算。可靠性频谱头以固定权重矩阵计算自适应均值池化的反向梯度。
+
+全部 14 项的共同初始骨干为 CBraMod，包内文件为 `assets/cbramod-pretrained.pth`，SHA-256 为 `0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178`。[主办方骨干与推理规则](https://challenge.omni-intel.cn/?lang=en#faq)
+
+短窗 SSVEP（`ssvep_01`）训练也启用确定性 CUDA 运算。训练入口在 GPU 初始化前设置 cuBLAS 工作区，并沿用锁定的模型、种子、数据和训练轮数。
+
+短窗 SSVEP 的四个响应分量在确定性训练模式下按固定顺序累加。公开接口默认沿用原有的累加计算。

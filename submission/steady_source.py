@@ -55,5 +55,13 @@ class SteadySource(SteadyDelay):
             match = (scale * self.subject_mean).sum((-1,-2))
             variability = torch.einsum('bfkrh,fkprh->bfkp',scale,self.subject_basis).square()
             parts.append(match.transpose(1,2))
-            parts.append(variability.cumsum(-1).clamp_min(1e-12).sqrt().transpose(1,2).flatten(2))
+            if variability.is_cuda and torch.are_deterministic_algorithms_enabled():
+                components = variability.unbind(-1)
+                running = [components[0]]
+                for component in components[1:]:
+                    running.append(running[-1] + component)
+                cumulative = torch.stack(running, dim=-1)
+            else:
+                cumulative = variability.cumsum(-1)
+            parts.append(cumulative.clamp_min(1e-12).sqrt().transpose(1,2).flatten(2))
         return torch.cat(parts,dim=-1)

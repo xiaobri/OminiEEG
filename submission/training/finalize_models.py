@@ -15,8 +15,14 @@ def public_info(task):
     return {k:info[k] for k in ('dataset','input_shapes','sampling_rate_hz','label_values','channel_names')}
 
 def refit(task,rec,tr,out,seed,device,validation=None):
-    k=rec['architecture'];ep=rec['epochs'];va=np.zeros(0,dtype='int64') if validation is None else validation
+    k=rec['architecture'];va=np.zeros(0,dtype='int64') if validation is None else validation
     b=ROOT/'cache'/task
+    if k.startswith('research/'):
+        from methods import fit_method
+        out.mkdir(exist_ok=True,parents=True)
+        info=json.loads((b/'info.json').read_text())
+        return fit_method(task,rec['recipe'],b,info,tr,va,seed,out)
+    ep=rec['epochs']
     if k in ('public_target','public_latency'):
         from train_public_response import fit_public_response
         return fit_public_response(task,tr,va,out,device,ep,seed,kind=k)

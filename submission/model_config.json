@@ -1,7 +1,7 @@
 {
   "datasets": {
     "disease_01": {
-      "architecture": "geometry",
+      "architecture": "research/corr_sw__lr75_ep100",
       "checkpoint": "checkpoints/disease_01.pt",
       "info": {
         "dataset": "disease_01",
@@ -80,7 +80,7 @@
       }
     },
     "emotion_01": {
-      "architecture": "montage",
+      "architecture": "research/domain_rdrop__lr156_ep113",
       "checkpoint": "checkpoints/emotion_01.pt",
       "info": {
         "dataset": "emotion_01",
@@ -220,7 +220,7 @@
       }
     },
     "motor_01": {
-      "architecture": "montage",
+      "architecture": "research/domain_spatialinit_mi_mirror_gradual_rdrop",
       "checkpoint": "checkpoints/motor_01.pt",
       "info": {
         "dataset": "motor_01",
@@ -306,7 +306,7 @@
       }
     },
     "motor_02": {
-      "architecture": "motor_aligned",
+      "architecture": "research/domain_mi_white_strong",
       "checkpoint": "checkpoints/motor_02.pt",
       "info": {
         "dataset": "motor_02",
@@ -449,7 +449,7 @@
       }
     },
     "sleep_01": {
-      "architecture": "spectrum",
+      "architecture": "research/event_coupling_mix_long",
       "checkpoint": "checkpoints/sleep_01.pt",
       "info": {
         "dataset": "sleep_01",
@@ -505,7 +505,7 @@
       }
     },
     "ssvep_01": {
-      "architecture": "public_latency",
+      "architecture": "research/harm_tdca_shiftbank_context",
       "checkpoint": "checkpoints/ssvep_01.pt",
       "info": {
         "dataset": "ssvep_01",
@@ -623,7 +623,7 @@
       }
     },
     "ssvep_02": {
-      "architecture": "public_target",
+      "architecture": "research/harm_tdca_context",
       "checkpoint": "checkpoints/ssvep_02.pt",
       "info": {
         "dataset": "ssvep_02",
