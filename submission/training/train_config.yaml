@@ -36,8 +36,8 @@
       "reference_epochs": 16
     },
     "motor_02": {
-      "architecture": "research/domain_mi_white_strong",
-      "recipe": "domain_mi_white_strong",
+      "architecture": "research/domain_mi_white_strong_segment",
+      "recipe": "domain_mi_white_strong_segment",
       "reference_architecture": "motor_aligned",
       "reference_epochs": 16
     },

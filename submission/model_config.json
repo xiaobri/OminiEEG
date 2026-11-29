@@ -306,7 +306,7 @@
       }
     },
     "motor_02": {
-      "architecture": "research/domain_mi_white_strong",
+      "architecture": "research/domain_mi_white_strong_segment",
       "checkpoint": "checkpoints/motor_02.pt",
       "info": {
         "dataset": "motor_02",

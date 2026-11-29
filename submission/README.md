@@ -47,7 +47,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
 | emotion_02 | neural（9 轮） |
 | motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |
-| motor_02 | research/domain_mi_white_strong |
+| motor_02 | research/domain_mi_white_strong_segment，训练时在同一被试、同类运动想象试次间交换一段信号 |
 | reliability_01 | montage（24 轮） |
 | reliability_02 | spectrum（11 轮） |
 | sleep_01 | research/event_bipolar_mix_long |
@@ -113,3 +113,7 @@ sleep_01 根据当前窗口的掩码判断原导联和差分导联是否可用�
 每项更新均用公开训练被试做成对验证。一次推理使用该任务的一个 checkpoint，以当前窗口及其通道掩码为输入。
 
 频带特征模型比较同一窗口内不同时间尺度的绝对和相对频带能量、导联差分和时间变化，与公开 CBraMod 表示一起输入同一个分类头。
+
+## v9 训练与推理
+
+各任务从同一份公开 CBraMod 初始权重出发。训练所用的被试统计来自当前训练划分。每个任务加载一个 checkpoint，每个窗口独立预测。

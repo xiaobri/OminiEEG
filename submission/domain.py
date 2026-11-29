@@ -136,6 +136,10 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
         net.pm.copy_(torch.tensor(pub[chosen].mean(0)));net.ps.copy_(torch.tensor(1/np.maximum(.02,pub[chosen].std(0))))
         rates=[.0009];params=[list(net.parameters())];batch=80;size=min(len(tr),11000)
     opt=torch.optim.AdamW([dict(params=p,lr=r,base_rate=r*rate_factor) for p,r in zip(params,rates)],weight_decay=.03)
+    motor_aug = None
+    if method.endswith(('_segment','_freqshift')):
+        from motor_augmentation import MotorAugmentation
+        motor_aug = MotorAugmentation(method.rsplit('_',1)[-1], y, g, tr, info['sampling_rate_hz'])
     alpha=.55 if base_kind=='montage' else .6
     weights=sampling(y,g,tr,alpha)
     _,source_index=np.unique(g[tr],return_inverse=True)
@@ -226,6 +230,9 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
         for offsets in grouped:
             ids=tr[offsets];targets=labels[ids];source=which[offsets]
             values=inputs(ids,True)
+            if motor_aug is not None:
+                sig,msk,p=values
+                values=motor_aug(sig,msk,ids,raw,mask,rng),msk,p
             if augment_spectrum and rng.random()<.75:
                 sig,msk,p=values
                 values=perturb_source(sig,msk,targets,method),msk,p
