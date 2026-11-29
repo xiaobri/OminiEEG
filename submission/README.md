@@ -51,10 +51,10 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | reliability_01 | montage（24 轮） |
 | reliability_02 | spectrum（11 轮） |
 | sleep_01 | research/event_bipolar_mix_long |
-| sleep_02 | spectrum（25 轮） |
+| sleep_02 | band_contrast（24 轮） |
 | ssvep_01 | research/harm_tdca_shiftbank_context |
 | ssvep_02 | research/harm_tdca_context |
-| stimulus_01 | spectrum（7 轮） |
+| stimulus_01 | band_contrast（24 轮） |
 | stimulus_02 | montage（13 轮） |
 
 ## 在主办方共享 GPU 池重建整包
@@ -107,3 +107,9 @@ R-Drop 在训练时对同一批窗口做两次随机前向传播，以双向 KL 
 ## v7.2 睡眠导联掩码
 
 sleep_01 根据当前窗口的掩码判断原导联和差分导联是否可用。缺失导联的事件特征取训练时保存在 checkpoint 中的该导联均值，使其标准化结果为零。其余可用导联继续使用同一窗口实测特征。
+
+## v8 训练与推理
+
+每项更新均用公开训练被试做成对验证。一次推理使用该任务的一个 checkpoint，以当前窗口及其通道掩码为输入。
+
+频带特征模型比较同一窗口内不同时间尺度的绝对和相对频带能量、导联差分和时间变化，与公开 CBraMod 表示一起输入同一个分类头。

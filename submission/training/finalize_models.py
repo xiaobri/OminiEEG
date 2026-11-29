@@ -22,6 +22,9 @@ def refit(task,rec,tr,out,seed,device,validation=None):
 def _refit(task,rec,tr,out,seed,device,validation):
     k=rec['architecture'];va=np.zeros(0,dtype='int64') if validation is None else validation
     b=ROOT/'cache'/task
+    if k == "band_contrast":
+        from train_band_contrast import fit as fit_band_contrast
+        return fit_band_contrast(b, public_info(task), tr, out, seed, device)
     if k.startswith('research/'):
         from methods import fit_method
         out.mkdir(exist_ok=True,parents=True)

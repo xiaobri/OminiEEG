@@ -1,17 +1,17 @@
 # OmniEEG Challenge 2026 复赛
 
-v7.2 更新了情绪识别与睡眠分期的各一项任务。公开数据上三次按被试重新划分，14 项平均平衡准确率从 v6 的 63.73% 提高至 63.90%。在睡眠窗口缺失导联时，使用训练被试的特征均值处理对应输入。排名取决于主办方隐藏评测和分赛道积分。[逐任务实测与复核](validation-v7.2.md)
+v8 更新刺激识别和睡眠分期。沿用 v7.2 报告的三次公开被试划分，14 项平均平衡准确率由 63.90% 提高到 65.17%。覆盖全部 30 名刺激识别被试的五折验证中，平衡准确率由 30.42% 提高到 54.81%。[逐项验证与被试差异](validation-v8.md)
 
-[下载 v7.2 本地研发包](https://github.com/xiaobri/OminiEEG/releases/download/v7.2/OmniEEG-semi-14.zip) · [v6 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v6)
+[下载 v8 完整开发包](https://github.com/xiaobri/OminiEEG/releases/download/v8/OmniEEG-semi-14.zip) · [v7.2 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v7.2)
 
-附件 SHA-256 为 `0cb85004160553de8440c1475e1886302876a84a27064afe9c44479ff3c1fd63`。
+附件 SHA-256 为 `acfa9c90905ce814c95a54fb3fb0a8e073a0d42b9e616f7b7a15debf78cbafe5`。
 
-## 在主办方资源池重建
+## 在主办方共享资源池重建
 
-解压后进入 `submission` 目录。将 `PLATFORM_JOB_ID` 设置为本次平台作业的真实 ID。
+解压附件，进入 `submission` 目录，将 `PLATFORM_JOB_ID` 设置为本次平台作业的真实 ID。
 
 ```bash
 python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID"
 ```
 
-输出收据将平台作业 ID 与 ZIP、源码配置和 14 份 checkpoint 的哈希关联。[归档说明](submission/README.md) · [任务清单](submission/manifest.json) · [官方手册](https://challenge.omni-intel.cn/handbook.html)
+提交此次作业生成的 ZIP 和该次任务 ID。收据将任务 ID 与源码配置、14 份 checkpoint 及 ZIP 的哈希绑定。[任务清单](submission/manifest.json) · [官方手册](https://challenge.omni-intel.cn/handbook.html)

@@ -476,7 +476,7 @@
       }
     },
     "sleep_02": {
-      "architecture": "spectrum",
+      "architecture": "band_contrast",
       "checkpoint": "checkpoints/sleep_02.pt",
       "info": {
         "dataset": "sleep_02",
@@ -741,7 +741,7 @@
       }
     },
     "stimulus_01": {
-      "architecture": "spectrum",
+      "architecture": "band_contrast",
       "checkpoint": "checkpoints/stimulus_01.pt",
       "info": {
         "dataset": "stimulus_01",

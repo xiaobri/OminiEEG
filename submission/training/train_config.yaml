@@ -56,8 +56,8 @@
       "reference_epochs": 22
     },
     "sleep_02": {
-      "architecture": "spectrum",
-      "epochs": 25
+      "architecture": "band_contrast",
+      "epochs": 24
     },
     "ssvep_01": {
       "architecture": "research/harm_tdca_shiftbank_context",
@@ -72,8 +72,8 @@
       "reference_epochs": 11
     },
     "stimulus_01": {
-      "architecture": "spectrum",
-      "epochs": 7
+      "architecture": "band_contrast",
+      "epochs": 24
     },
     "stimulus_02": {
       "architecture": "montage",

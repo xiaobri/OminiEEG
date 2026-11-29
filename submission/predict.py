@@ -98,6 +98,13 @@ class Predictor:
                 self.mean = ck["mean"].to(device)
                 self.inv = ck["inv"].to(device)
                 self.coef = ck["coef"].to(device)
+            elif kind == "band_contrast":
+                from band_contrast import BandContrast, BandClassifier
+                if ck["task"] != info["dataset"] or ck["kind"] != kind:
+                    raise ValueError("Spectral checkpoint does not match this task")
+                self.features = BandContrast(info)
+                self.head = BandClassifier(ck["width"], ck["public_width"], len(self.indices))
+                self.head.load_state_dict(ck["state"])
             elif kind == "tree":
                 self.features = Features(info)
                 self.cols = ck["cols"].to(device)
@@ -127,7 +134,7 @@ class Predictor:
         if self.kind in SSVEP:
             return self.head(self.geom(x, mask), global_summary(public, self.info))
         compact = compact_public(public, self.info)
-        if self.kind == "spectrum":
+        if self.kind in ("band_contrast", "spectrum"):
             return self.head(self.features(x, mask).half(), compact)
         if self.kind == "neural":
             return self.head(x, mask, compact)
