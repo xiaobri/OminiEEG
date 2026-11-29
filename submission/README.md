@@ -44,13 +44,13 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 |---|---|
 | disease_01 | research/corr_sw__lr75_ep100 |
 | disease_02 | neural（6 轮） |
-| emotion_01 | research/domain_rdrop__lr156_ep113 |
+| emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
 | emotion_02 | neural（9 轮） |
 | motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |
 | motor_02 | research/domain_mi_white_strong |
 | reliability_01 | montage（24 轮） |
 | reliability_02 | spectrum（11 轮） |
-| sleep_01 | research/event_coupling_mix_long |
+| sleep_01 | research/event_bipolar_mix_long |
 | sleep_02 | spectrum（25 轮） |
 | ssvep_01 | research/harm_tdca_shiftbank_context |
 | ssvep_02 | research/harm_tdca_context |
@@ -94,3 +94,16 @@ R-Drop 在训练时对同一批窗口做两次随机前向传播，以双向 KL 
 短窗 SSVEP（`ssvep_01`）训练也启用确定性 CUDA 运算。训练入口在 GPU 初始化前设置 cuBLAS 工作区，并沿用锁定的模型、种子、数据和训练轮数。
 
 短窗 SSVEP 的四个响应分量在确定性训练模式下按固定顺序累加。公开接口默认沿用原有的累加计算。
+
+## v7 单窗模型的训练更新
+
+带 tail 的配置在同一次训练后段逐轮平均参数和批归一化的源域统计量，最终保存一份 checkpoint。longtail 将原训练时长乘以 1.4 后取整，再执行同样的参数平均。
+
+
+## v7.1 睡眠分期更新
+
+在 sleep_01 的单个 30 秒窗口内，从具有相同参考电极、同一半球的额、中央和枕区导联计算电位差。模型在原始导联及其差分上提取慢波和纺锤波等事件特征，与同一 CBraMod 表示共同进入单一分类头。其余 13 项沿用本地 v7 的训练配置。
+
+## v7.2 睡眠导联掩码
+
+sleep_01 根据当前窗口的掩码判断原导联和差分导联是否可用。缺失导联的事件特征取训练时保存在 checkpoint 中的该导联均值，使其标准化结果为零。其余可用导联继续使用同一窗口实测特征。

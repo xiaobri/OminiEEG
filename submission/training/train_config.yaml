@@ -22,7 +22,8 @@
       "architecture": "research/domain_rdrop__lr156_ep113",
       "recipe": "domain_rdrop__lr156_ep113",
       "reference_architecture": "montage",
-      "reference_epochs": 22
+      "reference_epochs": 22,
+      "trajectory": "longtail"
     },
     "emotion_02": {
       "architecture": "neural",
@@ -49,8 +50,8 @@
       "epochs": 11
     },
     "sleep_01": {
-      "architecture": "research/event_coupling_mix_long",
-      "recipe": "event_coupling_mix_long",
+      "architecture": "research/event_bipolar_mix_long",
+      "recipe": "event_bipolar_mix_long",
       "reference_architecture": "spectrum",
       "reference_epochs": 22
     },

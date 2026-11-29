@@ -196,6 +196,8 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
             return z.float()
         if base_kind=='neural':return net(sig,m,p)
         return net(sig,p)
+    from trajectory import duration, finish_epoch
+    epochs=duration(epochs)
     for ep in range(epochs):
         net.train()
         if base_kind=='montage':
@@ -294,6 +296,7 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
                 with torch.no_grad():
                     for p,upd in zip(params_grad,changes):p.sub_(upd)
             torch.nn.utils.clip_grad_norm_(net.parameters(),1.5);opt.step()
+        finish_epoch(net,ep+1,epochs)
         if ep%5==4:print(task,method,ep+1,'/',epochs,flush=True)
     if adversary is not None:adversary.hook.remove()
     if contrast_hook is not None:

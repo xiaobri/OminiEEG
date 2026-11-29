@@ -15,6 +15,11 @@ def public_info(task):
     return {k:info[k] for k in ('dataset','input_shapes','sampling_rate_hz','label_values','channel_names')}
 
 def refit(task,rec,tr,out,seed,device,validation=None):
+    from trajectory import averaging
+    with averaging(rec.get("trajectory")):
+        return _refit(task,rec,tr,out,seed,device,validation)
+
+def _refit(task,rec,tr,out,seed,device,validation):
     k=rec['architecture'];va=np.zeros(0,dtype='int64') if validation is None else validation
     b=ROOT/'cache'/task
     if k.startswith('research/'):

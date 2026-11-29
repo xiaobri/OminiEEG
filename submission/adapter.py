@@ -133,7 +133,13 @@ class ResearchAdapter(nn.Module):
             return self.head(self.extract(x,mask).half(),global_summary(public,self.info))
         if self.kind in ('sleep_events','quality_events'):
             from neural import compact_public
-            return self.head(self.extract(x,mask).half(),compact_public(public,self.info))
+            local = self.extract(x, mask).half()
+            if self.head_method.startswith('event_bipolar'):
+                paired = mask[:, self.extract.first] & mask[:, self.extract.second]
+                available = torch.cat((mask, paired), dim=1)
+                # A missing lead gets the neutral value used by source-domain channel dropout.
+                local = torch.where(available[:, :, None, None], local, self.head.mu)
+            return self.head(local, compact_public(public, self.info))
         if self.kind in ('subject_window','quality_kernel'):
             return self.head(self.extract(x,mask),public)
         if self.kind=='complex_stimulus':
