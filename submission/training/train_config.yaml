@@ -60,8 +60,8 @@
       "epochs": 24
     },
     "ssvep_01": {
-      "architecture": "research/harm_tdca_shiftbank_context",
-      "recipe": "harm_tdca_shiftbank_context",
+      "architecture": "research/harm_tdca_shiftbank_context_paircontext",
+      "recipe": "harm_tdca_shiftbank_context_paircontext",
       "reference_architecture": "public_latency",
       "reference_epochs": 3
     },

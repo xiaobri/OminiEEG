@@ -505,7 +505,7 @@
       }
     },
     "ssvep_01": {
-      "architecture": "research/harm_tdca_shiftbank_context",
+      "architecture": "research/harm_tdca_shiftbank_context_paircontext",
       "checkpoint": "checkpoints/ssvep_01.pt",
       "info": {
         "dataset": "ssvep_01",

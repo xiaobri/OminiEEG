@@ -28,7 +28,12 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--gpus',help='Comma-separated physical GPU IDs or device UUIDs. Defaults to the devices visible to PyTorch.')
     parser.add_argument('--platform-job-id',help='Job ID reported by the official compute platform')
+    parser.add_argument('--platform-image',help='Exact image tag or digest displayed by the organizer for this job')
     args=parser.parse_args()
+    if args.platform_image is not None:
+        image=args.platform_image
+        if not image or len(image)>512 or any(c.isspace() or c in "`<>" for c in image):
+            parser.error('--platform-image requires one image identifier from the platform')
     if args.platform_job_id is not None and not args.platform_job_id.strip():
         parser.error('--platform-job-id requires the nonempty job ID from the platform')
     root=args.work_dir.resolve();output=args.output.resolve();downstream=args.downstream_dir.resolve()
@@ -57,6 +62,8 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX)
         identity=session/'source.json'
         binding={'downstream':str(downstream),'public_release':cfg['release']}
+        if args.platform_image:
+            binding['platform_image']=args.platform_image
         if identity.exists() and json.loads(identity.read_text())!=binding:raise ValueError('Work directory belongs to different source data')
         identity.write_text(json.dumps(binding)+'\n')
         def worker(pair):
@@ -85,6 +92,16 @@ def main():
             list(executor.map(worker,[(gpu,names[i::len(devices)]) for i,gpu in enumerate(devices)]))
         files={n:PACKAGE/n for n in manifest['file_hashes']}
         files.update({name:session/task/'model.pt' for task,name in tasks.items()})
+        if args.platform_image:
+            doc=manifest['documentation']
+            supplied_text=files[doc].read_text()
+            heading='\n## 本次共享资源池作业镜像\n'
+            prior,separator,old=supplied_text.partition(heading)
+            if separator and old.strip()!=args.platform_image:
+                parser.error('This package already declares a different official runtime image')
+            runtime_readme=session/'runtime-readme.md'
+            runtime_readme.write_text(prior.rstrip()+'\n'+heading+'\n'+args.platform_image+'\n')
+            files[doc]=runtime_readme
         manifest['file_hashes']={name:sha(path) for name,path in sorted(files.items())}
         output.parent.mkdir(exist_ok=True,parents=True)
         with tempfile.TemporaryDirectory(dir=output.parent) as temp:

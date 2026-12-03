@@ -1,17 +1,17 @@
 # OmniEEG Challenge 2026 复赛
 
-v10 更新 reliability_02。两组公开被试划分上，14 项平均平衡准确率分别由 65.45% 提高至 65.62%、由 65.97% 提高至 66.16%。[验证报告](validation-v10.md)
+[下载 v11 已核验开发包](https://github.com/xiaobri/OminiEEG/releases/download/v11/OmniEEG-semi-14.zip) · [本版本验证报告](validation-v11.md) · [v10 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v10)
 
-[下载 v10 开发包](https://github.com/xiaobri/OminiEEG/releases/download/v10/OmniEEG-semi-14.zip) · [v9 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v9)
+本版本更新 ssvep_01。每项任务使用一份 checkpoint，各任务共用公开 CBraMod 初始权重。
 
-附件 SHA-256 为 `367c89f933d06f672fdf784501e2183a7b748c6b9bcdef8d7da36d09a7ebf1d6`。
+附件 SHA-256 为 `8aaf72a555e3e24e9b9e57c0b8bc640170552da59f84e267c14806706fc03902`。
 
 ## 在主办方共享资源池重建
 
-解压附件，进入 `submission` 目录，将 `PLATFORM_JOB_ID` 设置为本次平台作业的真实 ID。
+解压完整开发包，进入 submission 目录。将 PLATFORM_JOB_ID 与 PLATFORM_IMAGE 分别设为本次官方作业的真实 ID 和实际镜像标识，替换下方数据与工作目录。
 
 ```bash
-python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID"
+python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID" --platform-image "$PLATFORM_IMAGE"
 ```
 
-提交此次作业生成的 ZIP 和该次任务 ID。收据将任务 ID 与源码配置、14 份 checkpoint 及 ZIP 的哈希绑定。[任务清单](submission/manifest.json) · [官方手册](https://challenge.omni-intel.cn/handbook.html)
+在主办方指定环境中对当次作业的 ZIP 解压运行官方校验器。提交该 ZIP 和该次作业的 ID，保留同目录的 .receipt.json 以核对代码、配置、14 份任务权重和完整压缩包的 SHA-256。[主办方手册](https://challenge.omni-intel.cn/handbook.html?dl=1)

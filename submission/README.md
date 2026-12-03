@@ -10,7 +10,7 @@
 
 ## 可复现训练
 
-运行环境为 Linux、Python 3.10、PyTorch 2.4.0+cu121、NumPy 2.2.6，训练另用 SciPy 1.15.3、scikit-learn 1.7.2、pylance 14.0.3、pyarrow 25.0.1，树模型适配用 LightGBM 4.6.0。端到端适配器在支持 BF16 的 CUDA 设备上训练。本地开发设备为 RTX A6000。官方评测材料标注公开评测包 1.0.0-rc8。评测镜像的 tag 或 digest 尚待以主办方分发文件核对。
+运行环境为 Linux、Python 3.10、PyTorch 2.4.0+cu121、NumPy 2.2.6，训练另用 SciPy 1.15.3、scikit-learn 1.7.2、pylance 14.0.3、pyarrow 25.0.1，树模型适配用 LightGBM 4.6.0。端到端适配器在支持 BF16 的 CUDA 设备上训练。本地开发设备为 RTX A6000。官方评测材料标注公开评测包 1.0.0-rc8。本开发包的实测软件版本如上，正式复现时使用主办方为该作业指定的镜像。
 
 训练依赖的实测版本见 `training/requirements.txt`。如训练环境缺少这些包，可用 `python -m pip install -r training/requirements.txt` 安装。
 
@@ -52,7 +52,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | reliability_02 | envelope_modulation，在保留原有频谱的基础上，加入单窗短时包络峰值和三个频段的包络调制能量 |
 | sleep_01 | research/event_bipolar_mix_long |
 | sleep_02 | band_contrast（24 轮） |
-| ssvep_01 | research/harm_tdca_shiftbank_context |
+| ssvep_01 | research/harm_tdca_shiftbank_context_paircontext，单一分类头学习同一窗口内各刺激目标的响应如何帮助区分其他目标。 |
 | ssvep_02 | research/harm_tdca_context |
 | stimulus_01 | band_contrast（24 轮） |
 | stimulus_02 | montage（13 轮） |
@@ -62,7 +62,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 解压完整附件后，在 submission 目录执行以下命令。程序使用配置中固定的种子和训练轮数重新训练 14 项任务，将新权重和重新计算的 manifest 写入一个新 ZIP。工作目录保留每项任务的训练日志和权重哈希，重试时可以续用此前完成的任务。正式提交的算力任务 ID 以共享平台作业记录为准。
 
 ```bash
-python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID"
+python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID" --platform-image "$PLATFORM_IMAGE"
 ```
 
 拿到官方评测包后，请按其说明对新 ZIP 解压出的 submission 运行 validate_submission.py。
@@ -121,3 +121,5 @@ sleep_01 根据当前窗口的掩码判断原导联和差分导联是否可用�
 ## v10 复现
 
 使用本包的训练入口及配置从赛事指定的公开训练数据重建。每个任务使用一个 checkpoint，推理仅处理当前窗口。
+
+正式复现时将 PLATFORM_IMAGE 设为该次共享资源池作业实际显示的镜像 tag 或 digest。重建入口把此标识写入输出 ZIP 内的 README，并重新计算 manifest 和收据。

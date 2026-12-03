@@ -105,6 +105,10 @@ class CombinedTemplates(nn.Module):
         super().__init__()
         base=TargetDescriptors if info['dataset']=='ssvep_02' or 'target' in method else LatencyDescriptors
         self.existing=base(info)
+        self.likelihood = None
+        if any(key in method for key in ("harmgauss", "jointgauss")):
+            from harmonic_likelihood import HarmonicLikelihood
+            self.likelihood = HarmonicLikelihood(info)
         self.discriminant='tdca' in method
         if self.discriminant:
             from tdca import TaskDiscriminant
@@ -115,10 +119,14 @@ class CombinedTemplates(nn.Module):
         self.existing.fit(x,m,y,rows,device,g)
         if self.discriminant:self.harm.fit_source(self.existing,x,m,y,g,rows)
         else:self.harm.fit(x,m,y,g,rows,seed)
+        if self.likelihood is not None:
+            self.likelihood.fit(self.existing, x, m, y, g, rows)
         return self
 
     def forward(self,x,m):
         features=(self.harm.descriptors(self.existing.population,x,m) if self.discriminant else self.harm(x,m))
+        if self.likelihood is not None:
+            features = torch.cat((features, self.likelihood(self.existing.population, x, m)), dim=-1)
         return torch.cat((self.existing(x,m),features),dim=-1)
 
 
@@ -140,6 +148,12 @@ class ResponseClassifier(nn.Module):
             self.source_affinity=nn.Parameter(torch.zeros(classes,classes))
         self.final=nn.Sequential(nn.Dropout(.16),nn.Linear(128 if self.context else 64,1))
         self.k=classes
+        self.cross_window_classes = any(key in method for key in ("paircontext", "jointgauss"))
+        if self.cross_window_classes:
+            self.rival_evidence = nn.Linear(64, 8, bias=False)
+            self.confusion = nn.Parameter(torch.zeros(classes, classes, 8))
+            self.rival_gate = nn.Linear(64, 8)
+        self.class_spread = "classspread" in method
 
     def forward(self,feat,pub,near):
         pub=self.pub(((pub-self.center)*self.pubinv).clamp(-7,7))
@@ -147,6 +161,12 @@ class ResponseClassifier(nn.Module):
         local=local*(1+.22*self.cond(pub).tanh()[:,None])
         relative=(local-local.mean(1,keepdim=True))/local.std(1,unbiased=False,keepdim=True).clamp_min(.25)
         h=self.encoder(torch.cat((local,relative.clamp(-8,8),self.bias(pub).reshape(len(pub),self.k,4)),-1))
+        if self.cross_window_classes:
+            # Each response to a distractor target may help discriminate another target.
+            basis = self.rival_evidence(h).tanh()
+            basis = basis - basis.mean(1, keepdim=True)
+            pattern = torch.einsum("bje,kje->bke", basis, self.confusion) / math.sqrt(self.k)
+            correction = (pattern * self.rival_gate(h).sigmoid()).sum(-1)
         if self.competitors:
             # A single scorer compares each class with likely alternatives for the same EEG window.
             sim=self.query(h)@self.key(h).mT/math.sqrt(24)
@@ -156,7 +176,8 @@ class ResponseClassifier(nn.Module):
             rivals=sim.masked_fill(eye,-torch.inf).softmax(-1)@h
             h=torch.cat((h,h-rivals),dim=-1)
         elif self.context:h=torch.cat((h,h-h[:,near].mean(2)),dim=-1)
-        return self.final(h).squeeze(-1)
+        score = self.final(h).squeeze(-1)
+        return score + correction if self.cross_window_classes else score
 
 
 def fit_response(task,method,base,info,tr,va,seed,dest):
@@ -198,6 +219,11 @@ def fit_response(task,method,base,info,tr,va,seed,dest):
     head=ResponseClassifier(x.shape[-1],k,method).cuda()
     head.mu.copy_(x.mean((0,1)));head.inv.copy_(x.std((0,1)).clamp_min(.015).reciprocal())
     head.center.copy_(p.mean(0));head.pubinv.copy_(p.std(0).clamp_min(.05).reciprocal())
+    if head.class_spread:
+        with torch.no_grad():
+            correct = ((x[torch.arange(len(x), device=x.device),label] - head.mu)*head.inv).clamp(-7,7)
+            spread = torch.stack([correct[label==k0].var(0,unbiased=False).mean().sqrt() for k0 in range(k)])
+            margin = .65 * (spread/spread.mean()).square().clamp(.4,2.5)
     opt=torch.optim.AdamW(head.parameters(),lr=.0013,weight_decay=.028)
     epochs=(10 if task=='ssvep_01' else 15) if 'long' in method else (4 if task=='ssvep_01' else 9)
     epochs=max(1,round(epochs*time_factor))
@@ -212,6 +238,8 @@ def fit_response(task,method,base,info,tr,va,seed,dest):
         perm=torch.randperm(len(batches)).tolist()
         for bi in perm:
             f,r=batches[bi];z=head(x[r],p[r],neighbors[f].to('cuda'))
+            if head.class_spread:
+                z = z - F.one_hot(label[r],k) * margin[None]
             loss=F.cross_entropy(z,label[r],label_smoothing=.045)
             if 'margin' in method:
                 truth=label[r]
