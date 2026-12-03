@@ -22,6 +22,9 @@ def refit(task,rec,tr,out,seed,device,validation=None):
 def _refit(task,rec,tr,out,seed,device,validation):
     k=rec['architecture'];va=np.zeros(0,dtype='int64') if validation is None else validation
     b=ROOT/'cache'/task
+    if k in ("envelope_burst","envelope_modulation"):
+        from train_spectrum import fit_spectrum
+        return fit_spectrum(task,tr,va,out,device,rec["epochs"],seed,envelope=k.split("_",1)[1])
     if k == "band_contrast":
         from train_band_contrast import fit as fit_band_contrast
         return fit_band_contrast(b, public_info(task), tr, out, seed, device)

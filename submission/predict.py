@@ -80,6 +80,13 @@ class Predictor:
                 self.features = Features(info)
                 self.head = Head(ck["dim"], len(self.indices), kind[5:])
                 self.head.load_state_dict(ck["state"])
+            elif kind in ("envelope_burst","envelope_modulation"):
+                from envelope_spectrum import EnvelopeSpectrogram, EnvelopeSpectrumHead
+                if ck["task"]!=info["dataset"] or ck["kind"]!=kind:
+                    raise ValueError("Incompatible envelope checkpoint")
+                self.features=EnvelopeSpectrogram(info,kind.split("_",1)[1])
+                self.head=EnvelopeSpectrumHead(info,ck["dim"],ck["bands"],ck["planes"])
+                self.head.load_state_dict(ck["state"])
             elif kind == "spectrum":
                 self.features = Spectrogram(info)
                 self.head = SpectrumHead(info, ck["dim"], ck["bands"])
@@ -134,7 +141,7 @@ class Predictor:
         if self.kind in SSVEP:
             return self.head(self.geom(x, mask), global_summary(public, self.info))
         compact = compact_public(public, self.info)
-        if self.kind in ("band_contrast", "spectrum"):
+        if self.kind in ("band_contrast", "spectrum", "envelope_burst", "envelope_modulation"):
             return self.head(self.features(x, mask).half(), compact)
         if self.kind == "neural":
             return self.head(x, mask, compact)

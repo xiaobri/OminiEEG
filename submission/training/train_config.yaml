@@ -46,7 +46,7 @@
       "epochs": 24
     },
     "reliability_02": {
-      "architecture": "spectrum",
+      "architecture": "envelope_modulation",
       "epochs": 11
     },
     "sleep_01": {

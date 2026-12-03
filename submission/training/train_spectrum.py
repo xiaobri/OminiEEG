@@ -34,16 +34,26 @@ def spectra(base, info, device):
     return np.load(path,mmap_mode='r')
 
 
-def fit_spectrum(task,tr,va,out,device='cuda',epochs=25,seed=321,style=False):
+def fit_spectrum(task,tr,va,out,device='cuda',epochs=25,seed=321,style=False,envelope=None):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     base = ROOT/'cache'/task
     info = json.loads((base/'info.json').read_text())
-    x = spectra(base,info,device)
+    if envelope is None:
+        x = spectra(base,info,device)
+    else:
+        from train_envelope import extract
+        x = extract(task,base,info,envelope,out,device)
     pub = compact_array(base,info)
     y = np.load(base/'y.npy')
     groups = np.load(base/'groups.npy')
-    model = SpectrumHead(info,pub.shape[1],x.shape[2]).to(device)
+    if envelope is None:
+        model = SpectrumHead(info,pub.shape[1],x.shape[2]).to(device)
+    else:
+        from envelope_spectrum import EnvelopeSpectrumHead
+        from stable_training import SpectralGridMean
+        model = EnvelopeSpectrumHead(info,pub.shape[1],x.shape[2],x.shape[1]).to(device)
+        model.fixed_pool = SpectralGridMean.apply
     ids = rng.choice(tr,min(len(tr),1024),replace=False)
     proj = pub[ids]
     model.pm.copy_(torch.as_tensor(proj.mean(0)))
@@ -116,7 +126,10 @@ def fit_spectrum(task,tr,va,out,device='cuda',epochs=25,seed=321,style=False):
         if (len(va) and score>best) or (not len(va) and epoch==epochs):
             best = score
             best_epoch = epoch
-            torch.save(dict(kind='style' if style else 'spectrum',dim=pub.shape[1],bands=x.shape[2],state=model.state_dict()),out/'model.pt')
+            record=dict(kind='style' if style else 'spectrum',dim=pub.shape[1],bands=x.shape[2],state=model.state_dict())
+            if envelope is not None:
+                record.update(kind='envelope_'+envelope,planes=x.shape[1],task=task)
+            torch.save(record,out/'model.pt')
             if len(va):
                 np.savez_compressed(out/'val.npz',ids=va,logits=logits)
     (out/'metrics.json').write_text(json.dumps(dict(best=best,epoch=best_epoch,curve=curve)))

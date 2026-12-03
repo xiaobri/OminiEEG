@@ -428,7 +428,7 @@
       }
     },
     "reliability_02": {
-      "architecture": "spectrum",
+      "architecture": "envelope_modulation",
       "checkpoint": "checkpoints/reliability_02.pt",
       "info": {
         "dataset": "reliability_02",

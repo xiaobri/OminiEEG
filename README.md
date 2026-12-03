@@ -1,10 +1,10 @@
 # OmniEEG Challenge 2026 复赛
 
-v9 更新 motor_02。沿用 v8 的两组公开被试划分，14 项平均平衡准确率分别由 65.17% 提高至 65.45%、由 65.79% 提高至 65.97%。[验证与被试差异](validation-v9.md)
+v10 更新 reliability_02。两组公开被试划分上，14 项平均平衡准确率分别由 65.45% 提高至 65.62%、由 65.97% 提高至 66.16%。[验证报告](validation-v10.md)
 
-[下载 v9 完整开发包](https://github.com/xiaobri/OminiEEG/releases/download/v9/OmniEEG-semi-14.zip) · [v8 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v8)
+[下载 v10 开发包](https://github.com/xiaobri/OminiEEG/releases/download/v10/OmniEEG-semi-14.zip) · [v9 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v9)
 
-附件 SHA-256 为 `87ef67a0d3c935e2298bb8d6dddc9e5fa88e675b2153e012e5b07474d6dcbb75`。
+附件 SHA-256 为 `367c89f933d06f672fdf784501e2183a7b748c6b9bcdef8d7da36d09a7ebf1d6`。
 
 ## 在主办方共享资源池重建
 

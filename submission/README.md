@@ -49,7 +49,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |
 | motor_02 | research/domain_mi_white_strong_segment，训练时在同一被试、同类运动想象试次间交换一段信号 |
 | reliability_01 | montage（24 轮） |
-| reliability_02 | spectrum（11 轮） |
+| reliability_02 | envelope_modulation，在保留原有频谱的基础上，加入单窗短时包络峰值和三个频段的包络调制能量 |
 | sleep_01 | research/event_bipolar_mix_long |
 | sleep_02 | band_contrast（24 轮） |
 | ssvep_01 | research/harm_tdca_shiftbank_context |
@@ -117,3 +117,7 @@ sleep_01 根据当前窗口的掩码判断原导联和差分导联是否可用�
 ## v9 训练与推理
 
 各任务从同一份公开 CBraMod 初始权重出发。训练所用的被试统计来自当前训练划分。每个任务加载一个 checkpoint，每个窗口独立预测。
+
+## v10 复现
+
+使用本包的训练入口及配置从赛事指定的公开训练数据重建。每个任务使用一个 checkpoint，推理仅处理当前窗口。
