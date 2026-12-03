@@ -56,8 +56,8 @@
       "reference_epochs": 22
     },
     "sleep_02": {
-      "architecture": "band_contrast",
-      "epochs": 24
+      "architecture": "sleep_rhythm_ridge",
+      "epochs": 36
     },
     "ssvep_01": {
       "architecture": "research/harm_tdca_shiftbank_context_paircontext",

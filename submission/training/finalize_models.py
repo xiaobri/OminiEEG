@@ -22,6 +22,9 @@ def refit(task,rec,tr,out,seed,device,validation=None):
 def _refit(task,rec,tr,out,seed,device,validation):
     k=rec['architecture'];va=np.zeros(0,dtype='int64') if validation is None else validation
     b=ROOT/'cache'/task
+    if k.startswith("sleep_rhythm_"):
+        from train_sleep_rhythm import fit as fit_rhythm
+        return fit_rhythm(b, public_info(task), tr, out, seed, device, rec["epochs"], k.removeprefix("sleep_rhythm_"))
     if k in ("envelope_burst","envelope_modulation"):
         from train_spectrum import fit_spectrum
         return fit_spectrum(task,tr,va,out,device,rec["epochs"],seed,envelope=k.split("_",1)[1])

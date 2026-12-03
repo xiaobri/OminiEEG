@@ -51,7 +51,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | reliability_01 | montage（24 轮） |
 | reliability_02 | envelope_modulation，在保留原有频谱的基础上，加入单窗短时包络峰值和三个频段的包络调制能量 |
 | sleep_01 | research/event_bipolar_mix_long |
-| sleep_02 | band_contrast（24 轮） |
+| sleep_02 | sleep_rhythm_ridge，单窗 24 个局部频率成分、纺锤频段中心与离散度、突出程度及频率变化，与冻结的 CBraMod 表示共同输入一个分类头。 |
 | ssvep_01 | research/harm_tdca_shiftbank_context_paircontext，单一分类头学习同一窗口内各刺激目标的响应如何帮助区分其他目标。 |
 | ssvep_02 | research/harm_tdca_context |
 | stimulus_01 | band_contrast（24 轮） |

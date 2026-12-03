@@ -80,6 +80,14 @@ class Predictor:
                 self.features = Features(info)
                 self.head = Head(ck["dim"], len(self.indices), kind[5:])
                 self.head.load_state_dict(ck["state"])
+            elif kind.startswith("sleep_rhythm_"):
+                from sleep_rhythm import SleepRhythmFrames, SleepRhythmHead
+                if ck["task"] != info["dataset"] or ck["kind"] != kind:
+                    raise ValueError("Sleep checkpoint does not match task and method")
+                self.features = SleepRhythmFrames(info)
+                self.head = SleepRhythmHead(ck["channels"], ck["width"], ck["public_width"], len(self.indices),
+                                            kind.removeprefix("sleep_rhythm_"))
+                self.head.load_state_dict(ck["state"])
             elif kind in ("envelope_burst","envelope_modulation"):
                 from envelope_spectrum import EnvelopeSpectrogram, EnvelopeSpectrumHead
                 if ck["task"]!=info["dataset"] or ck["kind"]!=kind:
@@ -141,6 +149,8 @@ class Predictor:
         if self.kind in SSVEP:
             return self.head(self.geom(x, mask), global_summary(public, self.info))
         compact = compact_public(public, self.info)
+        if self.kind.startswith("sleep_rhythm_"):
+            return self.head(self.features(x, mask).half(), compact, self.features.valid(mask))
         if self.kind in ("band_contrast", "spectrum", "envelope_burst", "envelope_modulation"):
             return self.head(self.features(x, mask).half(), compact)
         if self.kind == "neural":

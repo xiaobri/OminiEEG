@@ -476,7 +476,7 @@
       }
     },
     "sleep_02": {
-      "architecture": "band_contrast",
+      "architecture": "sleep_rhythm_ridge",
       "checkpoint": "checkpoints/sleep_02.pt",
       "info": {
         "dataset": "sleep_02",
