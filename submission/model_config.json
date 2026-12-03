@@ -40,7 +40,7 @@
       }
     },
     "disease_02": {
-      "architecture": "neural",
+      "architecture": "clinical_connected",
       "checkpoint": "checkpoints/disease_02.pt",
       "info": {
         "dataset": "disease_02",

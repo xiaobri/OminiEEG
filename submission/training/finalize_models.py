@@ -28,6 +28,9 @@ def _refit(task,rec,tr,out,seed,device,validation):
     if k in ("envelope_burst","envelope_modulation"):
         from train_spectrum import fit_spectrum
         return fit_spectrum(task,tr,va,out,device,rec["epochs"],seed,envelope=k.split("_",1)[1])
+    if k.startswith("clinical_"):
+        from fit_subject import fit as fit_subject
+        return fit_subject(b,public_info(task),tr,out,seed,device,k.removeprefix("clinical_"))
     if k == "band_contrast":
         from train_band_contrast import fit as fit_band_contrast
         return fit_band_contrast(b, public_info(task), tr, out, seed, device)

@@ -21,6 +21,33 @@ def sha(path):
     return h.hexdigest()
 
 
+def train_task(session, task, downstream, gpu):
+    folder = session / task
+    folder.mkdir(exist_ok=True, parents=True)
+    weight = folder / "model.pt"
+    receipt = folder / "weight.json"
+    with (folder / "task.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if weight.is_file() and receipt.is_file():
+            saved = json.loads(receipt.read_text())
+            if saved["task"] == task and saved["sha256"] == sha(weight) and saved["bytes"] == weight.stat().st_size:
+                return
+        with tempfile.TemporaryDirectory(dir=folder) as pending:
+            temp = Path(pending) / "model.pt"
+            command = [sys.executable, str(PACKAGE / "training/train.py"), "--task", task,
+                       "--downstream-dir", str(downstream), "--work-dir", str(Path(pending) / "work"),
+                       "--output", str(temp)]
+            env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "PYTHONDONTWRITEBYTECODE": "1"}
+            with (folder / "train.log").open("a") as log:
+                subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+            digest = sha(temp)
+            os.replace(temp, weight)
+            new = folder / "receipt.pending"
+            new.write_text(json.dumps(dict(task=task, sha256=digest, bytes=weight.stat().st_size)) + "\n")
+            new.replace(receipt)
+        print(task, digest, flush=True)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--downstream-dir',type=Path,required=True)
@@ -69,24 +96,7 @@ def main():
         def worker(pair):
             gpu,assigned=pair
             for task in assigned:
-                folder=session/task;folder.mkdir(exist_ok=True)
-                weight=folder/'model.pt';receipt=folder/'weight.json'
-                if weight.is_file() and receipt.is_file() and json.loads(receipt.read_text())['sha256']==sha(weight):
-                    continue
-                # Keep partial outputs out of the cache of validated checkpoints.
-                with tempfile.TemporaryDirectory(dir=folder) as pending:
-                    temp=Path(pending)/'model.pt'
-                    command=[sys.executable,str(PACKAGE/'training/train.py'),'--task',task,'--downstream-dir',str(downstream),
-                             '--work-dir',str(Path(pending)/'work'),'--output',str(temp)]
-                    env={**os.environ,'CUDA_VISIBLE_DEVICES':gpu,'PYTHONDONTWRITEBYTECODE':'1'}
-                    with (folder/'train.log').open('a') as log:
-                        subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
-                    digest=sha(temp)
-                    os.replace(temp,weight)
-                    new=folder/'receipt.pending'
-                    new.write_text(json.dumps({'task':task,'sha256':digest,'bytes':weight.stat().st_size})+'\n')
-                    new.replace(receipt)
-                print(task,digest,flush=True)
+                train_task(session, task, downstream, gpu)
         names=list(tasks)
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(devices)) as executor:
             list(executor.map(worker,[(gpu,names[i::len(devices)]) for i,gpu in enumerate(devices)]))

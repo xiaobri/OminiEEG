@@ -43,7 +43,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | 任务 ID | 单模型训练配置 |
 |---|---|
 | disease_01 | research/corr_sw__lr75_ep100 |
-| disease_02 | neural（6 轮） |
+| disease_02 | clinical_connected，结合源被试群体内稳定的频谱或连接特征、各人之间的变化与正则化判别。 |
 | emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
 | emotion_02 | neural（9 轮） |
 | motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |

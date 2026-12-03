@@ -113,6 +113,15 @@ class Predictor:
                 self.mean = ck["mean"].to(device)
                 self.inv = ck["inv"].to(device)
                 self.coef = ck["coef"].to(device)
+            elif kind.startswith("clinical_"):
+                from band_contrast import BandContrast
+                from subject_head import SubjectDiscriminant
+                from clinical_adapter import ClinicalSensors
+                if ck["task"]!=info["dataset"] or ck["kind"]!=kind:
+                    raise ValueError("Wrong subject discriminant")
+                self.features=ClinicalSensors(info,kind.removeprefix('clinical_') in ('connected','combined','bagcov'))
+                self.head=SubjectDiscriminant(ck["columns"],ck["width"],ck["nonlinear"],len(self.indices))
+                self.head.load_state_dict(ck["state"])
             elif kind == "band_contrast":
                 from band_contrast import BandContrast, BandClassifier
                 if ck["task"] != info["dataset"] or ck["kind"] != kind:
@@ -153,6 +162,8 @@ class Predictor:
             return self.head(self.features(x, mask).half(), compact, self.features.valid(mask))
         if self.kind in ("band_contrast", "spectrum", "envelope_burst", "envelope_modulation"):
             return self.head(self.features(x, mask).half(), compact)
+        if self.kind.startswith("clinical_"):
+            return self.head(self.features(x,mask), compact)
         if self.kind == "neural":
             return self.head(x, mask, compact)
         if self.kind in SPATIAL:

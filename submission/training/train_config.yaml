@@ -15,8 +15,7 @@
       "reference_epochs": 1
     },
     "disease_02": {
-      "architecture": "neural",
-      "epochs": 6
+      "architecture": "clinical_connected"
     },
     "emotion_01": {
       "architecture": "research/domain_rdrop__lr156_ep113",
