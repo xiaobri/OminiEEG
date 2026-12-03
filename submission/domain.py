@@ -36,7 +36,8 @@ class DomainModel(nn.Module):
             self.frame=MotorFrame(info,ck['method'])
         file=Path(assets)/'cbramod-pretrained.pth'
         if self.base in ('montage','motor_aligned'):
-            self.head=(Montage if self.base=='montage' else AlignedMotor)(info,file)
+            from motor_neighborhood import build
+            self.head=build(self.base,info,file,ck['method'])
             state=self.head.state_dict()
             if set(ck['delta'])!=set(self.head.delta()):raise ValueError('Invalid domain-adapted checkpoint')
             state.update(ck['delta']);self.head.load_state_dict(state)
@@ -104,7 +105,8 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
     labels=torch.tensor(y,device='cuda')
     x=pub=None;dim=bands=0
     if base_kind in ('montage','motor_aligned'):
-        net=(Montage if base_kind=='montage' else AlignedMotor)(info,ROOT/'assets/cbramod-pretrained.pth').cuda()
+        from motor_neighborhood import build
+        net=build(base_kind,info,ROOT/'assets/cbramod-pretrained.pth',method).cuda()
         if hasattr(net,'fit_source'):net.fit_source(raw,mask,g,tr,'cuda')
         if 'spatialinit' in method:
             if base_kind!='montage':raise ValueError('Source spatial initialization requires a trainable montage')

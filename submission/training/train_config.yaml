@@ -29,8 +29,8 @@
       "epochs": 9
     },
     "motor_01": {
-      "architecture": "research/domain_spatialinit_mi_mirror_gradual_rdrop",
-      "recipe": "domain_spatialinit_mi_mirror_gradual_rdrop",
+      "architecture": "research/domain_spatialinit_mi_mirror_gradual_rdrop_gridpool",
+      "recipe": "domain_spatialinit_mi_mirror_gradual_rdrop_gridpool",
       "reference_architecture": "montage",
       "reference_epochs": 16
     },

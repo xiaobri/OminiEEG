@@ -46,7 +46,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | disease_02 | clinical_connected，结合源被试群体内稳定的频谱或连接特征、各人之间的变化与正则化判别。 |
 | emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
 | emotion_02 | neural（9 轮） |
-| motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop |
+| motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop_gridpool，按空间邻接顺序组织虚拟导联 |
 | motor_02 | research/domain_mi_white_strong_segment，训练时在同一被试、同类运动想象试次间交换一段信号 |
 | reliability_01 | montage（24 轮） |
 | reliability_02 | envelope_modulation，在保留原有频谱的基础上，加入单窗短时包络峰值和三个频段的包络调制能量 |
