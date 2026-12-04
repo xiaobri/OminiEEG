@@ -67,10 +67,13 @@ class ResearchAdapter(nn.Module):
             self.head=QualityHead(checkpoint['width'],checkpoint['random_features'],classes)
             self.head.load_state_dict(checkpoint['state'])
         elif self.kind in ('sleep_events','quality_events'):
-            from sleep_events import EventFrames,EventHead
+            from sleep_events import EventFrames,event_head
             if self.kind=='quality_events':
                 from quality_events import QualityFrames
                 self.extract=QualityFrames(info)
+            elif '_wave_' in method:
+                from sleep_cascade import CascadeFrames
+                self.extract=CascadeFrames(info)
             elif method.startswith('event_coupling'):
                 from sleep_coupling import SleepCouplingFrames
                 self.extract=SleepCouplingFrames(info)
@@ -78,7 +81,7 @@ class ResearchAdapter(nn.Module):
                 from sleep_montage import BipolarSleepFrames
                 self.extract=BipolarSleepFrames(info)
             else:self.extract=EventFrames(info)
-            self.head=EventHead(checkpoint['channels'],checkpoint['features'],checkpoint['public_dim'],classes)
+            self.head=event_head(method,checkpoint['channels'],checkpoint['features'],checkpoint['public_dim'],classes)
             self.head.load_state_dict(checkpoint['state'])
         elif self.kind=='subject_window':
             from subjects import SubjectHead
@@ -135,7 +138,8 @@ class ResearchAdapter(nn.Module):
             from neural import compact_public
             local = self.extract(x, mask).half()
             if self.head_method.startswith('event_bipolar'):
-                paired = mask[:, self.extract.first] & mask[:, self.extract.second]
+                montage = self.extract.base if '_wave_' in self.head_method else self.extract
+                paired = mask[:, montage.first] & mask[:, montage.second]
                 available = torch.cat((mask, paired), dim=1)
                 # A missing lead gets the neutral value used by source-domain channel dropout.
                 local = torch.where(available[:, :, None, None], local, self.head.mu)

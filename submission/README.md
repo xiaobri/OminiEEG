@@ -50,7 +50,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 | motor_02 | research/domain_mi_white_strong_segment，训练时在同一被试、同类运动想象试次间交换一段信号 |
 | reliability_01 | montage（24 轮） |
 | reliability_02 | envelope_modulation，在保留原有频谱的基础上，加入单窗短时包络峰值和三个频段的包络调制能量 |
-| sleep_01 | research/event_bipolar_mix_long |
+| sleep_01 | research/event_bipolar_mix_long_wave_both，在当前睡眠窗口内提取包络的二阶幅度变化和导联间相位一致性，并与原双极导联事件特征共同训练。 |
 | sleep_02 | sleep_rhythm_ridge，单窗 24 个局部频率成分、纺锤频段中心与离散度、突出程度及频率变化，与冻结的 CBraMod 表示共同输入一个分类头。 |
 | ssvep_01 | research/harm_tdca_shiftbank_context_paircontext，单一分类头学习同一窗口内各刺激目标的响应如何帮助区分其他目标。 |
 | ssvep_02 | research/harm_tdca_context |

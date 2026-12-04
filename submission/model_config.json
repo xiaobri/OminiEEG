@@ -449,7 +449,7 @@
       }
     },
     "sleep_01": {
-      "architecture": "research/event_bipolar_mix_long",
+      "architecture": "research/event_bipolar_mix_long_wave_both",
       "checkpoint": "checkpoints/sleep_01.pt",
       "info": {
         "dataset": "sleep_01",

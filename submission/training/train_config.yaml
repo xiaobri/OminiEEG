@@ -49,8 +49,8 @@
       "epochs": 11
     },
     "sleep_01": {
-      "architecture": "research/event_bipolar_mix_long",
-      "recipe": "event_bipolar_mix_long",
+      "architecture": "research/event_bipolar_mix_long_wave_both",
+      "recipe": "event_bipolar_mix_long_wave_both",
       "reference_architecture": "spectrum",
       "reference_epochs": 22
     },

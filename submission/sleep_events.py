@@ -61,6 +61,9 @@ class EventHead(nn.Module):
         self.public=nn.Sequential(nn.Dropout(.22),nn.Linear(pdim,80),nn.LayerNorm(80),nn.GELU())
         self.score=nn.Sequential(nn.Dropout(.28),nn.Linear(64*9+80,160),nn.LayerNorm(160),nn.GELU(),nn.Dropout(.3),nn.Linear(160,classes))
 
+    def select_inputs(self, local):
+        return local
+
     def forward(self,local,pub):
         x=((local.float()-self.mu)*self.inv).clamp(-8,8)
         if self.training:
@@ -68,7 +71,7 @@ class EventHead(nn.Module):
             if x.shape[1]>=3:
                 keep=torch.rand(len(x),x.shape[1],1,1,device=x.device)>.045
                 x=x*keep/.955
-        z=self.input(x.flatten(1,2))
+        z=self.input(self.select_inputs(x).flatten(1,2))
         for stage in self.convs:z=z+stage(z)
         weights=self.gate(z).softmax(dim=-1)
         attended=(weights@z.transpose(1,2)).flatten(1)
@@ -106,7 +109,10 @@ def fit_events(task,method,base,info,tr,va,seed,dest):
     from methods import sampling
     from recipes import scales
     torch.manual_seed(seed);rng=np.random.default_rng(seed)
-    if method.startswith('event_quality'):
+    if '_wave_' in method:
+        from sleep_cascade import CascadeFrames
+        mod=CascadeFrames(info).cuda()
+    elif method.startswith('event_quality'):
         from quality_events import QualityFrames
         mod=QualityFrames(info).cuda()
     elif method.startswith('event_coupling'):
@@ -119,7 +125,7 @@ def fit_events(task,method,base,info,tr,va,seed,dest):
     x=event_cache(base,mod)
     p=compact_array(base,info)
     y=np.load(base/'y.npy');g=np.load(base/'groups.npy')
-    h=EventHead(x.shape[1],x.shape[2],p.shape[1],len(info['label_values'])).cuda()
+    h=event_head(method,x.shape[1],x.shape[2],p.shape[1],len(info['label_values'])).cuda()
     sample=rng.choice(tr,min(700,len(tr)),replace=False)
     a=torch.as_tensor(x[sample],device='cuda').float()
     q=torch.as_tensor(p[sample],device='cuda').float()
@@ -150,3 +156,10 @@ def fit_events(task,method,base,info,tr,va,seed,dest):
     h.cuda().eval()
     with torch.inference_mode():return torch.cat([h(torch.as_tensor(x[ix],device='cuda'),torch.as_tensor(p[ix],device='cuda')).cpu()
                                                    for ix in np.array_split(va,(len(va)+63)//64)]).numpy()
+
+
+def event_head(method, channels, features, public_dim, classes):
+    if '_wave_' in method:
+        from sleep_cascade import CascadeHead
+        return CascadeHead(channels,features,public_dim,classes,method.rsplit('_wave_',1)[1])
+    return EventHead(channels,features,public_dim,classes)
