@@ -36,8 +36,8 @@ class DomainModel(nn.Module):
             self.frame=MotorFrame(info,ck['method'])
         file=Path(assets)/'cbramod-pretrained.pth'
         if self.base in ('montage','motor_aligned'):
-            from motor_neighborhood import build
-            self.head=build(self.base,info,file,ck['method'])
+            from motor_quality_gate import create
+            self.head=create(self.base,info,file,ck['method'])
             state=self.head.state_dict()
             if set(ck['delta'])!=set(self.head.delta()):raise ValueError('Invalid domain-adapted checkpoint')
             state.update(ck['delta']);self.head.load_state_dict(state)
@@ -105,8 +105,8 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
     labels=torch.tensor(y,device='cuda')
     x=pub=None;dim=bands=0
     if base_kind in ('montage','motor_aligned'):
-        from motor_neighborhood import build
-        net=build(base_kind,info,ROOT/'assets/cbramod-pretrained.pth',method).cuda()
+        from motor_quality_gate import create
+        net=create(base_kind,info,ROOT/'assets/cbramod-pretrained.pth',method).cuda()
         if hasattr(net,'fit_source'):net.fit_source(raw,mask,g,tr,'cuda')
         if 'spatialinit' in method:
             if base_kind!='montage':raise ValueError('Source spatial initialization requires a trainable montage')
@@ -137,6 +137,9 @@ def fit_domain(task,method,base,info,tr,va,seed,dest):
             net.center.copy_(torch.tensor(center[None,:,None]));net.inv.copy_(torch.tensor(1/np.maximum(.01,scale)[None,:,None]))
         net.pm.copy_(torch.tensor(pub[chosen].mean(0)));net.ps.copy_(torch.tensor(1/np.maximum(.02,pub[chosen].std(0))))
         rates=[.0009];params=[list(net.parameters())];batch=80;size=min(len(tr),11000)
+    if hasattr(net,'quality_gate') and list(net.quality_gate.parameters()):
+        params.append(list(net.quality_gate.parameters()))
+        rates.append(.0016)
     opt=torch.optim.AdamW([dict(params=p,lr=r,base_rate=r*rate_factor) for p,r in zip(params,rates)],weight_decay=.03)
     motor_aug = None
     if method.endswith(('_segment','_freqshift')):
