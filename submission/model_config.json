@@ -1,7 +1,7 @@
 {
   "datasets": {
     "disease_01": {
-      "architecture": "research/corr_sw__lr75_ep100",
+      "architecture": "research/corr_sw_multisine__lr75_ep100",
       "checkpoint": "checkpoints/disease_01.pt",
       "info": {
         "dataset": "disease_01",

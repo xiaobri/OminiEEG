@@ -9,8 +9,8 @@
   "backbone_sha256": "0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178",
   "tasks": {
     "disease_01": {
-      "architecture": "research/corr_sw__lr75_ep100",
-      "recipe": "corr_sw__lr75_ep100",
+      "architecture": "research/corr_sw_multisine__lr75_ep100",
+      "recipe": "corr_sw_multisine__lr75_ep100",
       "reference_architecture": "geometry",
       "reference_epochs": 1
     },

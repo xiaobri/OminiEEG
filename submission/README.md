@@ -42,7 +42,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 
 | 任务 ID | 单模型训练配置 |
 |---|---|
-| disease_01 | research/corr_sw__lr75_ep100 |
+| disease_01 | research/corr_sw_multisine__lr75_ep100，用三个正交正弦窗估计每个频带的交叉谱矩阵，与公共骨干特征一同输入原分类器。 |
 | disease_02 | clinical_connected，结合源被试群体内稳定的频谱或连接特征、各人之间的变化与正则化判别。 |
 | emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
 | emotion_02 | neural（9 轮） |

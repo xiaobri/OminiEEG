@@ -12,6 +12,7 @@ class Covariances(nn.Module):
     def __init__(self,info,method):
         super().__init__()
         self.method=method
+        self.fs=info["sampling_rate_hz"]
         c,n=info['input_shapes'][0]
         names=[v.upper().strip('.').replace('EEG ','') for v in info['channel_names']]
         picks=list(range(c))
@@ -45,6 +46,13 @@ class Covariances(nn.Module):
             w=bank[...,start:end]
             w=w-w.mean(-1,keepdim=True)
             c=w @ w.mT/max(end-start-1,1)
+            if any(name in self.method for name in ("shrinkonly","multisine","sineshrink")):
+                from spectral_estimation import tapered_covariance, shrink_covariance
+                if "sine" in self.method:
+                    segment=x[...,start:end]
+                    c=tapered_covariance(segment-segment.mean(-1,keepdim=True),self.fs)
+                if "shrink" in self.method:
+                    c=shrink_covariance(c,m,end-start,self.fs)
             cov.append(c)
         return torch.stack(cov,1)
 
