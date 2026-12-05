@@ -67,21 +67,29 @@ def fit(base, info, train, out, seed, device, epochs, method):
     head.pm.copy_(q.mean(0))
     head.ps.copy_(q.std(0, unbiased=False).clamp_min(.035).reciprocal())
     del a, q
-    weights = sampling(labels, groups, train, .43)
+    from sleep_objective import SleepObjective
+    objective = SleepObjective(labels, groups, train, device)
+    weights = objective.sampling(sampling(labels, groups, train, .43))
+    style = None
+    if objective.settings.get("stage_mix"):
+        masks_cpu = np.load(base / "mask.npy", mmap_mode="r")
+        style = FoldStageMix(objective.settings, groups, masks_cpu, train, device)
     opt = torch.optim.AdamW(head.parameters(), lr=.00075, weight_decay=.035)
     for ep in range(epochs):
         opt.param_groups[0]["lr"] = .00075 * (.12 + .88 * (1 + math.cos(math.pi * ep / epochs)) / 2)
         rows = rng.choice(train, min(len(train),20480), replace=True, p=weights)
         for ids in np.array_split(rows, math.ceil(len(rows)/128)):
             z, p, m, truth = x[ids], pub[ids], valid[ids], y[ids]
+            if style is not None:
+                z, p = style.apply(z, p, truth, ids)
             if rng.random() < .32:
                 perm = torch.randperm(len(ids), device=device)
                 lam = float(rng.beta(.45, .45))
                 scores = head(lam * z + (1-lam) * z[perm], lam * p + (1-lam) * p[perm], m & m[perm])
-                loss = lam * F.cross_entropy(scores, truth, label_smoothing=.035)
-                loss += (1-lam) * F.cross_entropy(scores, truth[perm], label_smoothing=.035)
+                loss = lam * objective.loss(scores, truth, label_smoothing=.035)
+                loss += (1-lam) * objective.loss(scores, truth[perm], label_smoothing=.035)
             else:
-                loss = F.cross_entropy(head(z,p,m), truth, label_smoothing=.035)
+                loss = objective.loss(head(z,p,m), truth, label_smoothing=.035)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(head.parameters(), 1.5)
@@ -89,3 +97,44 @@ def fit(base, info, train, out, seed, device, epochs, method):
     out.mkdir(exist_ok=True, parents=True)
     torch.save(dict(kind="sleep_rhythm_" + method, task=info["dataset"], channels=x.shape[1], width=x.shape[2],
                     public_width=pub.shape[1], state=head.cpu().state_dict()), out/"model.pt")
+
+
+class FoldStageMix:
+    """Augment a training epoch using a same-stage, different-subject donor."""
+    def __init__(self, settings, groups, masks, train, device):
+        self.mode = settings["stage_mix"]
+        self.strength = settings["strength"]
+        self.probability = settings["probability"]
+        # Only source-training subject and mask identities enter the lookup tables.
+        self.groups = torch.full((len(groups),), -1, dtype=torch.long, device=device)
+        self.montages = torch.full_like(self.groups, -1)
+        _, people = np.unique(groups[train], return_inverse=True)
+        _, montages = np.unique(np.asarray(masks[train]).reshape(len(train), -1), axis=0, return_inverse=True)
+        self.groups[train] = torch.as_tensor(people, device=device)
+        self.montages[train] = torch.as_tensor(montages, device=device)
+
+    def apply(self, features, public, labels, rows):
+        subjects = self.groups[rows]
+        montages = self.montages[rows]
+        valid = (labels[:, None] == labels) & (subjects[:, None] != subjects)
+        valid &= (montages[:, None] == montages)
+        priority = torch.rand(valid.shape, device=features.device).masked_fill(~valid, -1.)
+        best, partner = priority.max(1)
+        use = (best >= 0) & (torch.rand(len(rows), device=features.device) < self.probability)
+        rate = self.strength * use.float()
+        if self.mode == "interpolate":
+            shape = (len(rows),) + (1,) * (features.ndim - 1)
+            mixed = torch.lerp(features.float(), features[partner].float(), rate.reshape(shape))
+        elif self.mode == "temporal_patch":
+            frames = features.shape[-1]
+            length = min(frames, max(1, round(self.strength * frames)))
+            start = torch.randint(frames - length + 1, (len(rows), 1), device=features.device)
+            positions = torch.arange(frames, device=features.device)
+            mask = use[:, None] & (positions >= start) & (positions < start + length)
+            shape = (len(rows),) + (1,) * (features.ndim - 2) + (frames,)
+            mixed = torch.where(mask.reshape(shape), features[partner], features)
+            rate = (length / frames) * use.float()
+        else:
+            raise ValueError("Unknown stage-preserving augmentation")
+        summary = torch.lerp(public.float(), public[partner].float(), rate[:, None])
+        return mixed.to(features.dtype), summary.to(public.dtype)

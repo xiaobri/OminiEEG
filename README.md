@@ -1,10 +1,10 @@
 # OmniEEG Challenge 2026 复赛
 
-[下载 v11.6 已核验开发包](https://github.com/xiaobri/OminiEEG/releases/download/v11.6/OmniEEG-semi-14.zip) · [本版本验证报告](validation-v11.6.md) · [v10 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v10)
+[下载 v11.7 已核验开发包](https://github.com/xiaobri/OminiEEG/releases/download/v11.7/OmniEEG-semi-14.zip) · [本版本验证报告](validation-v11.7.md) · [v10 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v10)
 
 本版本更新 disease_02、motor_01、sleep_01、sleep_02、ssvep_01、disease_01。每项任务使用一份 checkpoint，各任务共用公开 CBraMod 初始权重。
 
-附件 SHA-256 为 `2cec7b2b27edde8ec9cccc8837796c33481b4fbfef04b0e10cc3d643f7d0e4d8`。
+附件 SHA-256 为 `5f866b4d13c6a1be588120e1655f8d10bdc661456557e39e4c1a7b62c25410c3`。
 
 ## 在主办方共享资源池重建
 

@@ -16,7 +16,8 @@ def public_info(task):
 
 def refit(task,rec,tr,out,seed,device,validation=None):
     from trajectory import averaging
-    with averaging(rec.get("trajectory")):
+    from sleep_objective import configured
+    with configured(rec.get("sleep_objective")), averaging(rec.get("trajectory")):
         return _refit(task,rec,tr,out,seed,device,validation)
 
 def _refit(task,rec,tr,out,seed,device,validation):

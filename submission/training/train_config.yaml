@@ -56,7 +56,12 @@
     },
     "sleep_02": {
       "architecture": "sleep_rhythm_ridge",
-      "epochs": 36
+      "epochs": 36,
+      "sleep_objective": {
+        "stage_mix": "interpolate",
+        "strength": 0.45,
+        "probability": 0.5
+      }
     },
     "ssvep_01": {
       "architecture": "research/harm_tdca_shiftbank_context_paircontext",
