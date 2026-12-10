@@ -80,7 +80,7 @@
       }
     },
     "emotion_01": {
-      "architecture": "research/domain_rdrop__lr156_ep113",
+      "architecture": "research/domain_rdrop__lr171_ep180",
       "checkpoint": "checkpoints/emotion_01.pt",
       "info": {
         "dataset": "emotion_01",

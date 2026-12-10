@@ -1,0 +1,44 @@
+{
+  "resume_identity": {
+    "task": "emotion_01",
+    "member": "replicate",
+    "fold": "all",
+    "mode": "cpu-fp32",
+    "seed": 431,
+    "threads": 16,
+    "source_sha256": "a49bfd4483a5c0f2ffa2acb31f59260b1bbdb05e8d2e376118cff0c57c7fecff",
+    "adapted_sha256": "4487524c41eda92c1f8c74f27c496a6657f9d16918a0c0514db7643365bdcfe7",
+    "runner_sha256": "fae1eaa864ccc452cb749e5233522fa6e08cd0cd75623784701b1c4069c64849",
+    "config": {
+      "architecture": "research/domain_rdrop__lr171_ep180",
+      "recipe": "domain_rdrop__lr171_ep180",
+      "reference_architecture": "montage",
+      "reference_epochs": 22,
+      "trajectory": "longtail"
+    },
+    "plan_sha256": "fc07218d043e0e19d3c2ab4023e23e5817155d90f3477753134bfca183a0e2f4",
+    "train_rows_sha256": "4e4b60d6f89200aa655f1f83ba1bc1210f51b4a263b97989e47fbcb86e15a7c1",
+    "epoch_state_code": "02556ab00f69ac6727e93061e128a6a570057737f7503c69ae2825c5c9862a1a"
+  },
+  "checkpoint_sha256": "8e1ca1bab44355c10b4cf0d0f072a75230eca04471b907c36c2da4b894325d64",
+  "torch": "2.4.0+cu121",
+  "train_people": 111,
+  "train_rows": 9324,
+  "training_sources": {
+    "training/domain_cpu.py": "4487524c41eda92c1f8c74f27c496a6657f9d16918a0c0514db7643365bdcfe7",
+    "training/epoch_state.py": "02556ab00f69ac6727e93061e128a6a570057737f7503c69ae2825c5c9862a1a",
+    "training/trajectory.py": "fb1d2683f6306c16c85efe4a2c14d48b0ed1825e822f6d69460163c127f588f6",
+    "training/recipes.py": "ac3bc156bbdc27900406aa3993071396b69f8d36a211f172ded3e8e4366b538a",
+    "training/prepare.py": "5c29107e6db2aa539287860e3da16afe2544257a59d89ec5e2ee5e796ca7070e",
+    "montage.py": "69980a7c7897493324268209e4887ac1ae37fa4e8899cc6dcc5d9565c3b4117b",
+    "foundation.py": "ca9bb47aef75c9275fc6b84bff7f76ef81fc8e1cdfc6ddcba48f52a88b5ad4ee",
+    "cbra/cbramod.py": "e8193e557ee3ca3f422c17ae661fb8e4df671d9228c413ea092d879af1b8296b",
+    "cbra/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c"
+  },
+  "public_arrays": {
+    "x.npy": "a2cc415eb1fac561e0e35836eabd68174498bbdcf1fcbfd4b5ff9a207cc5c752",
+    "mask.npy": "73905ca5c4ed7f57bc71ccde4a613c6545ec5b82e8f3b02f4c0cde1b8bfc61c4",
+    "groups.npy": "88593c281cc30371c2136f8b70e43ca67136b89d5954623fab261b3e563a81dd",
+    "y.npy": "1bb8d20e7d2495312ec022eea52a5a62cf75a9d3334bd92c58277e56eb92668d"
+  }
+}

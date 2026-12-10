@@ -1,17 +1,13 @@
 # OmniEEG Challenge 2026 复赛
 
-[下载 v11.7 已核验开发包](https://github.com/xiaobri/OminiEEG/releases/download/v11.7/OmniEEG-semi-14.zip) · [本版本验证报告](validation-v11.7.md) · [v10 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v10)
+v12.0 将 `emotion_01` 的训练从 35 轮延长到 56 轮，并调整学习率。111 名公开被试的五折平衡准确率从 **66.09% 提高到 67.41%**。第二组种子的五折复核为 66.12% → 66.87%。分设备的结果见[验证报告](validation-v12.0.md)。
 
-本版本更新 disease_02、motor_01、sleep_01、sleep_02、ssvep_01、disease_01。每项任务使用一份 checkpoint，各任务共用公开 CBraMod 初始权重。
+| 下载 | 用途 |
+|---|---|
+| [官方资源池训练包](https://github.com/xiaobri/OminiEEG/releases/download/v12.0/OmniEEG-w006-training-only.zip) | 在官方资源池重训全部 14 项任务并生成正式交付材料，附运行说明。 |
+| [本地开发参考包](https://github.com/xiaobri/OminiEEG/releases/download/v12.0/OmniEEG-development-reference.zip) | 离线重放，包含本地验证用的 14 份任务权重及对应代码。 |
+| [校验文件](https://github.com/xiaobri/OminiEEG/releases/download/v12.0/SHA256SUMS.txt) | 核对两份下载文件的 SHA-256。 |
 
-附件 SHA-256 为 `5f866b4d13c6a1be588120e1655f8d10bdc661456557e39e4c1a7b62c25410c3`。
+正式运行时使用平台显示的作业 ID 和镜像标识。预检通过后，将作业输出的完整 `player_package` 放入本队 COS，再向官网上传同一版本的 ZIP。训练包中的入口会核对代码、配置、各任务权重、ZIP 与收据。[运行说明](official-training/README.zh.md) · [主办方提交页](https://challenge.omni-intel.cn/submit)
 
-## 在主办方共享资源池重建
-
-解压完整开发包，进入 submission 目录。将 PLATFORM_JOB_ID 与 PLATFORM_IMAGE 分别设为本次官方作业的真实 ID 和实际镜像标识，替换下方数据与工作目录。
-
-```bash
-python training/rebuild_all.py --downstream-dir /path/to/downstream --work-dir /path/to/work --output /path/to/OmniEEG-official.zip --platform-job-id "$PLATFORM_JOB_ID" --platform-image "$PLATFORM_IMAGE"
-```
-
-在主办方指定环境中对当次作业的 ZIP 解压运行官方校验器。提交该 ZIP 和该次作业的 ID，保留同目录的 .receipt.json 以核对代码、配置、14 份任务权重和完整压缩包的 SHA-256。[主办方手册](https://challenge.omni-intel.cn/handbook.html?dl=1)
+前一版的六项模型更新及验证结果见 [v11.7 归档](https://github.com/xiaobri/OminiEEG/releases/tag/v11.7)。

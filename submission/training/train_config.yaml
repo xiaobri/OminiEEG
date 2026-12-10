@@ -18,8 +18,8 @@
       "architecture": "clinical_connected"
     },
     "emotion_01": {
-      "architecture": "research/domain_rdrop__lr156_ep113",
-      "recipe": "domain_rdrop__lr156_ep113",
+      "architecture": "research/domain_rdrop__lr171_ep180",
+      "recipe": "domain_rdrop__lr171_ep180",
       "reference_architecture": "montage",
       "reference_epochs": 22,
       "trajectory": "longtail"

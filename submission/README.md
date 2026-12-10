@@ -1,5 +1,18 @@
 # OmniEEG Challenge 2026 复赛 · 全部十四项任务
 
+本文件随本地开发参考包分发。正式参赛需要在主办方资源池用本次实际作业号重训，并通过该作业生成的 ZIP 交付。此本地包没有官方作业号。
+
+### emotion_01 开发权重的复现
+
+本地权重使用 PyTorch 2.4.0+cu121 的 CPU FP32 运算、16 个线程、种子 431、111 名公开训练被试的 9,324 个窗口和 56 轮 R-Drop 训练。单模型训练后期 26 轮的参数按原 longtail 方法平均。完整状态在训练末尾生成一份任务权重。当前开发权重的源码、训练数组和权重校验值见 training/development_emotion_identity.json。以下命令从公开 Lance 数据重建该开发权重。
+
+```bash
+python training/rebuild_development_emotion.py --downstream-dir /path/to/downstream --work-dir /path/to/fresh_cpu_work --output /path/to/development-emotion_01.pt
+```
+
+下文的 GPU 重建入口用于正式资源池。CUDA BF16 与本地 CPU FP32 使用不同的数值路径。正式成绩、作业号和材料哈希均以正式资源池本次产生的文件为准。
+
+
 每个公开任务对应一个分类器和一个 checkpoint。使用 CBraMod 的任务共用同一份公开预训练权重。推理根据任务代号选择模型和对应的标签顺序，输入为单个 EEG 窗口及其通道掩码。一个窗口的预测独立于同批的其他窗口。开发阶段比较的其他候选和训练种子不参与该窗口的预测。
 
 ## 离线推理
@@ -44,7 +57,7 @@ CUDA_VISIBLE_DEVICES=0 python training/train.py \
 |---|---|
 | disease_01 | research/corr_sw_multisine__lr75_ep100，用三个正交正弦窗估计每个频带的交叉谱矩阵，与公共骨干特征一同输入原分类器。 |
 | disease_02 | clinical_connected，结合源被试群体内稳定的频谱或连接特征、各人之间的变化与正则化判别。 |
-| emotion_01 | research/domain_rdrop__lr156_ep113 · longtail |
+| emotion_01 | research/domain_rdrop__lr171_ep180 · longtail |
 | emotion_02 | neural（9 轮） |
 | motor_01 | research/domain_spatialinit_mi_mirror_gradual_rdrop_qualitygrid，感觉运动区相邻排列联合单窗导联质量调制 |
 | motor_02 | research/domain_mi_white_strong_segment，训练时在同一被试、同类运动想象试次间交换一段信号 |
