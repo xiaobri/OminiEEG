@@ -1,6 +1,7 @@
 """Offline OmniEEG single-window inference entry points."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import sys
@@ -10,25 +11,39 @@ import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
-from foundation import Foundation
-from full import Full
-from geometry import Geometry
-from model import Features, Head
-from montage import Montage
-from motor import Motor
-from motor_aligned import AlignedMotor
-from neural import EEGAdapter, compact_public
-from spectrogram import Spectrogram, SpectrumHead
-from steady import Steady, SteadyHead, global_summary
-from steady_delay import SteadyDelay
-from steady_source import SteadySource
-from steady_window import SteadyWindow
-from temporal import Temporal
-from tree import evaluate
-from tune import Tuned
+
+@contextmanager
+def _package_imports():
+    """Make sibling modules available while the evaluator calls delayed imports."""
+    directory = str(HERE)
+    if sys.path and sys.path[0] == directory:
+        yield
+        return
+    sys.path.insert(0, directory)
+    try:
+        yield
+    finally:
+        sys.path.remove(directory)
+
+
+with _package_imports():
+    from foundation import Foundation
+    from full import Full
+    from geometry import Geometry
+    from model import Features, Head
+    from montage import Montage
+    from motor import Motor
+    from motor_aligned import AlignedMotor
+    from neural import EEGAdapter, compact_public
+    from spectrogram import Spectrogram, SpectrumHead
+    from steady import Steady, SteadyHead, global_summary
+    from steady_delay import SteadyDelay
+    from steady_source import SteadySource
+    from steady_window import SteadyWindow
+    from temporal import Temporal
+    from tree import evaluate
+    from tune import Tuned
 
 FINE_TUNED = {"full": Full, "tune": Tuned, "montage": Montage, "motor_aligned": AlignedMotor}
 SSVEP = {"steady": Steady, "window": SteadyWindow, "delay": SteadyDelay, "source": SteadySource}
@@ -174,6 +189,7 @@ class Predictor:
         return torch.as_tensor(scores, device=x.device, dtype=torch.float32)
 
 
+@_package_imports()
 def load_model(model_dir: str | Path, task_info: dict[str, Any], device: str | torch.device) -> Predictor:
     """Load the selected task and preserve the evaluator's requested class order."""
     directory = Path(model_dir)
@@ -198,6 +214,7 @@ def _tensor(value: Any, device: torch.device) -> torch.Tensor:
     return torch.as_tensor(np.asarray(value), device=device)
 
 
+@_package_imports()
 @torch.inference_mode()
 def predict(model: Predictor, batch: Any) -> torch.Tensor:
     """Return a finite float32 score matrix with one independent row per input window."""

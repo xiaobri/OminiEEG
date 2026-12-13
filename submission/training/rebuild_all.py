@@ -67,11 +67,11 @@ def main():
     if PACKAGE in (root,*root.parents) or PACKAGE in (output,*output.parents) or output.exists():
         parser.error('Use an external work directory and a new output ZIP path.')
     manifest=json.loads((PACKAGE/'manifest.json').read_text())
-    tasks={r['dataset_name']:r['checkpoint'] for r in manifest['tasks']}
+    tasks = {name: task['checkpoint'] for name, task in manifest['tasks'].items()}
     cfg=json.loads((PACKAGE/'training/train_config.yaml').read_text())
     if len(tasks)!=14 or set(tasks)!=set(cfg['tasks']) or len(set(tasks.values()))!=14:
         raise ValueError('Invalid task-to-checkpoint mapping')
-    for name,digest in manifest['file_hashes'].items():
+    for name,digest in manifest['file_sha256'].items():
         if PurePosixPath(name).is_absolute() or '..' in PurePosixPath(name).parts:
             raise ValueError('Unexpected package member')
         if name not in tasks.values() and sha(PACKAGE/name)!=digest:raise ValueError(f'Package file changed: {name}')
@@ -100,10 +100,10 @@ def main():
         names=list(tasks)
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(devices)) as executor:
             list(executor.map(worker,[(gpu,names[i::len(devices)]) for i,gpu in enumerate(devices)]))
-        files={n:PACKAGE/n for n in manifest['file_hashes']}
+        files={n:PACKAGE/n for n in manifest['file_sha256']}
         files.update({name:session/task/'model.pt' for task,name in tasks.items()})
         if args.platform_image:
-            doc=manifest['documentation']
+            doc = manifest['artifacts']['documentation'][0]
             supplied_text=files[doc].read_text()
             heading='\n## 本次共享资源池作业镜像\n'
             prior,separator,old=supplied_text.partition(heading)
@@ -112,7 +112,7 @@ def main():
             runtime_readme=session/'runtime-readme.md'
             runtime_readme.write_text(prior.rstrip()+'\n'+heading+'\n'+args.platform_image+'\n')
             files[doc]=runtime_readme
-        manifest['file_hashes']={name:sha(path) for name,path in sorted(files.items())}
+        manifest['file_sha256']={name:sha(path) for name,path in sorted(files.items())}
         output.parent.mkdir(exist_ok=True,parents=True)
         with tempfile.TemporaryDirectory(dir=output.parent) as temp:
             archive=Path(temp)/'new.zip'
@@ -123,7 +123,7 @@ def main():
                     z.writestr(item,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=4)
             with zipfile.ZipFile(archive) as z:
                 if z.testzip() is not None:raise ValueError('ZIP integrity failure')
-                for name,digest in manifest['file_hashes'].items():
+                for name,digest in manifest['file_sha256'].items():
                     if hashlib.sha256(z.read('submission/'+name)).hexdigest()!=digest:raise ValueError(f'ZIP hash mismatch for {name}')
             # Atomic publish without replacing a previous output, including a concurrent run.
             os.link(archive,output)

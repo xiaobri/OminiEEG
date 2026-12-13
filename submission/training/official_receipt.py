@@ -21,14 +21,14 @@ def write_receipt(archive,job_id,destination):
         manifest_data=z.read('submission/manifest.json')
         manifest=json.loads(manifest_data)
         cfg=json.loads(z.read('submission/model_config.json'))['datasets']
-        expected=manifest['file_hashes']
+        expected=manifest['file_sha256']
         names=z.namelist()
         if len(names)!=len(set(names)) or set(names)!={'submission/'+n for n in (*expected,'manifest.json')}:
             raise ValueError('Archive members differ from manifest')
         for name,h in expected.items():
             with z.open('submission/'+name) as stream:
                 if digest(stream)!=h:raise ValueError(f'File hash mismatch for {name}')
-        tasks={r['dataset_name']:r['checkpoint'] for r in manifest['tasks']}
+        tasks = {name: task['checkpoint'] for name, task in manifest['tasks'].items()}
         if len(tasks)!=14 or len(set(tasks.values()))!=14 or tasks!={t:r['checkpoint'] for t,r in cfg.items()}:
             raise ValueError('Task mapping does not match model configuration')
         code={n:h for n,h in expected.items() if n.endswith('.py') or n in ('training/train_config.yaml','model_config.json')}
